@@ -7,7 +7,7 @@ tags:
   - "复盘"
   - "方法论"
 category: "WP"
-slug: "knowledge-base/review/26-qw-cap/ctf-review-methodology"
+slug: "knowledge-base/review/ctf-review-methodology"
 draft: false
 ---
 
