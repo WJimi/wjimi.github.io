@@ -30,7 +30,7 @@ export const friendsConfig: FriendLink[] = [
 		siteurl: "https://blog.cuteleaf.cn",
 		tags: ["Blog"],
 		weight: 10, // 权重，数字越大排序越靠前
-		enabled: false, // 是否启用
+		enabled: true, // 是否启用
 	},
 	{
 		title: "Astro",
@@ -41,15 +41,7 @@ export const friendsConfig: FriendLink[] = [
 		weight: 8,
 		enabled: false,
 	},
-	{
-		title: "Rainbow",
-		imgurl: "/favicon/Rainbow.png",
-		desc: "pwn手 | 二进制安全 | 漏洞挖掘",
-		siteurl: "https://rainbow-blog-ubaue6c9.edgeone.cool/",
-		tags: ["Friend"],
-		weight: 7,
-		enabled: true,
-	},
+	
 	
 ];
 

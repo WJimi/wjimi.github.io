@@ -10,6 +10,7 @@ tags:
 category: KB
 slug: knowledge-base/00_inbox/study-inventory-quadrant-v2
 draft: false
+password: "9527"
 ---
 
 # 要学的东西

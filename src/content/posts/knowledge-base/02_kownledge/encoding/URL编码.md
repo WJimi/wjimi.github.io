@@ -4,9 +4,9 @@ updated: 2026-10-24
 published: 2026-05-14
 description: 编码
 tags:
-- web
+  - web
 category: 02_知识
-slug: knowledge-base/02_kownledge/url
+slug: knowledge-base/02_kownledge/encoding/url
 draft: false
 ---
 ## URL 字符分三类：
