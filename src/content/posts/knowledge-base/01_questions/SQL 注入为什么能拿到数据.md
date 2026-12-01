@@ -5,7 +5,8 @@ description: "从拼接字符串讲到盲注回显，再到选哪种数据库出
 tags:
   - "SQL注入"
   - "Web安全"
-category: "01_问题"
+  - "问题探究"
+category: "网络安全"
 slug: "knowledge-base/01_questions/how-sql-injection-reads-data"
 draft: false
 ---

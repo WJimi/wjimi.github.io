@@ -4,8 +4,9 @@ updated: 2026-10-24
 published: 2026-05-14
 description: 编码
 tags:
-  - web
-category: 02_知识
+  - "URL"
+  - "字符编码"
+category: "计算机基础"
 slug: knowledge-base/02_kownledge/encoding/url
 draft: false
 ---

@@ -4,10 +4,10 @@ updated: 2026-10-13
 published: 2026-09-26
 description: CTF 的 Web 是实战的单项训练：练透了识别与利用，不练判断、授权和沟通
 tags:
-  - CTF
-  - Web安全
-  - 渗透测试
-category: 02_知识
+  - "CTF"
+  - "Web安全"
+  - "学习方法"
+category: "网络安全"
 slug: knowledge-base/02_kownledge/ctf-web-vs-real-world
 draft: false
 ---

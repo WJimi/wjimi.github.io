@@ -6,7 +6,7 @@ tags:
   - "CTF"
   - "复盘"
   - "方法论"
-category: "WP"
+category: "网络安全"
 slug: "knowledge-base/review/ctf-review-methodology"
 draft: false
 ---

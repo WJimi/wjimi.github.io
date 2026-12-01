@@ -5,9 +5,8 @@ description: "一个闲置的搜索 API key 是否还有价值，以及 Tavily M
 tags:
   - "Tavily"
   - "MCP"
-  - "搜索"
-  - "待探索"
-category: "04_待探索"
+  - "工具探索"
+category: "软件工程"
 slug: "knowledge-base/04_explore/tavily-and-its-mcp"
 draft: false
 ---

@@ -3,6 +3,16 @@ import type { CollectionConfig } from "astro/content/config";
 import { glob } from "astro/loaders";
 import { type ZodType, z } from "astro/zod";
 
+const postCategories = [
+	"网络安全",
+	"软件工程",
+	"计算机基础",
+	"学习与思考",
+	"游戏与兴趣",
+	"博客维护",
+	"KB",
+] as const;
+
 type PostData = {
 	title: string;
 	published: Date;
@@ -11,7 +21,7 @@ type PostData = {
 	description: string;
 	image: string;
 	tags: string[];
-	category: string | null;
+	category: (typeof postCategories)[number] | null;
 	lang: string;
 	pinned: boolean;
 	author: string;
@@ -48,7 +58,7 @@ const postsCollection: ContentCollection<PostData> = defineCollection({
 		description: z.string().optional().default(""),
 		image: z.string().optional().default(""),
 		tags: z.array(z.string()).optional().default([]),
-		category: z.string().optional().nullable().default(""),
+		category: z.enum(postCategories).optional().nullable().default(null),
 		lang: z.string().optional().default(""),
 		pinned: z.boolean().optional().default(false),
 		author: z.string().optional().default(""),

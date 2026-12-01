@@ -3,8 +3,10 @@ title: 命令须知
 published: 2026-11-05
 description: 命令即是掌控
 tags:
-  - 快捷键
-category: 02_知识
+  - "npm"
+  - "CLI"
+  - "Windows"
+category: "软件工程"
 slug: knowledge-base/02_kownledge/cli-know
 draft: true
 ---

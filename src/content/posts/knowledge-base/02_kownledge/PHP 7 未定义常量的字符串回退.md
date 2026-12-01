@@ -4,11 +4,10 @@ updated: 2026-10-13
 published: 2026-10-12
 description: 字符白名单只约束你写的文本、不约束运行时的值：未定义常量回退成字符串，配上解码函数就能合成被禁字符
 tags:
-  - PHP
-  - Web安全
-  - CTF
-  - 字符过滤
-category: 02_知识
+  - "PHP"
+  - "Web安全"
+  - "CTF"
+category: "网络安全"
 slug: knowledge-base/02_kownledge/php7-undefined-constant-fallback
 draft: false
 ---

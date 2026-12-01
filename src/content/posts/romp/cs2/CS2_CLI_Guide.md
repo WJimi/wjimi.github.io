@@ -3,9 +3,10 @@ title: CS2控制台指令
 published: 2026-08-14
 description: 部分指令仅在开启作弊模式下可用，部分指令仅在本地服务器中可用。
 tags:
-  - 游戏理解
-  - CS2
-category: romp
+  - "CS2"
+  - "控制台"
+  - "速查"
+category: "游戏与兴趣"
 slug: romp/cs2/cs2-cli-guide
 draft: false
 ---

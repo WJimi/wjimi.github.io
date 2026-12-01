@@ -4,8 +4,10 @@ updated: 2026-11-08
 published: 2026-11-08
 description: 拜读过林纳斯自传
 tags:
-  - 命令行
-category: 02_知识
+  - "Git"
+  - "CLI"
+  - "速查"
+category: "软件工程"
 slug: knowledge-base/02_kownledge/gitsth
 draft: false
 ---

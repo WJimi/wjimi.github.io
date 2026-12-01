@@ -3,8 +3,9 @@ title: Claude code终端状态词
 published: 2026-10-24
 description: 克劳德·香农
 tags:
-  - Fun
-category: romp
+  - CLI
+  - 趣闻
+category: 软件工程
 draft: false
 slug: knowledge-base/romp/claude-code-loading
 ---

@@ -3,11 +3,10 @@ title: sqlmap
 published: 2026-03-28
 description: sqlmap知多少
 tags:
-  - MySQL
-  - SQL注入
-  - web安全
-  - SQLi
-category: 02_知识
+  - "SQL注入"
+  - "Web安全"
+  - "工具"
+category: "网络安全"
 slug: knowledge-base/02_kownledge/sqlmap
 draft: false
 ---

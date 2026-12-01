@@ -3,8 +3,10 @@ title: dvcs-ripper
 published: 2026-03-28
 description: 目录扫描工具
 tags:
-  - web安全
-category: 02_知识
+  - "Web安全"
+  - "目录扫描"
+  - "工具"
+category: "网络安全"
 slug: knowledge-base/02_kownledge/dir_scan/dvcs-ripper
 draft: false
 ---

@@ -5,8 +5,8 @@ description: "CWD、__file__、sys.path 各管什么，决定脚本能不能搬�
 tags:
   - "Python"
   - "路径"
-  - "健壮性"
-category: "01_问题"
+  - "文件系统"
+category: "软件工程"
 slug: "knowledge-base/01_questions/how-a-script-finds-its-own-files"
 draft: false
 ---

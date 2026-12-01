@@ -4,8 +4,10 @@ updated: 2026-11-02
 published: 2026-11-02
 description: 编辑效率高，代码格式好
 tags:
-  - 快捷键
-category: 02_知识
+  - "VSCode"
+  - "IDEA"
+  - "快捷键"
+category: "软件工程"
 slug: knowledge-base/02_kownledge/tips/vs-jet
 draft: false
 ---

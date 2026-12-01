@@ -3,9 +3,10 @@ title: Web 安全的边界在哪
 published: 2026-09-26
 description: Web 安全的边界按数据从不可信变可信的每一次跨越来切，不是按工具切
 tags:
-  - Web安全
-  - 信任边界
-category: 01_问题
+  - "Web安全"
+  - "信任边界"
+  - "概念机制"
+category: "网络安全"
 slug: knowledge-base/01_questions/web-security-boundary
 draft: false
 ---

@@ -4,10 +4,10 @@ updated: 2026-10-13
 published: 2026-09-26
 description: ESR 那篇讲的是软件黑客、开源建造者
 tags:
-  - 资料评估
-  - 黑客文化
-  - 学习方法
-category: 02_知识
+  - "黑客文化"
+  - "学习方法"
+  - "阅读"
+category: "学习与思考"
 slug: knowledge-base/02_kownledge/how-to-become-a-hacker-today
 draft: false
 ---

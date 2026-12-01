@@ -4,8 +4,9 @@ published: 2026-09-25
 description: "learning-system 两个校验脚本里用到、我目前还不熟的 Python 语法"
 tags:
   - "Python"
-  - "待探索"
-category: "04_待探索"
+  - "语法"
+  - "代码阅读"
+category: "软件工程"
 slug: knowledge-base/04_explore/python-syntax-for-reading-scripts
 draft: false
 ---

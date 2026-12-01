@@ -4,11 +4,10 @@ updated: 2026-10-13
 published: 2026-10-06
 description: CMD / PowerShell / Bash 编辑浏览时常用的快捷键对照，它们又为何不一样
 tags:
-  - 命令行
-  - 快捷键
-  - Windows
-  - Linux
-category: 02_知识
+  - "CLI"
+  - "Windows"
+  - "Linux"
+category: "软件工程"
 slug: knowledge-base/02_kownledge/tips/windows-linux-cli-shortcuts
 draft: false
 ---

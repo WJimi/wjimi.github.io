@@ -1,7 +1,11 @@
 ---
 title: "Python 项目的层次与 JetBrains 的边界"
 published: 2026-11-19
-category: "02_知识"
+tags:
+  - "Python"
+  - "项目结构"
+  - "JetBrains"
+category: "软件工程"
 slug: "knowledge-base/02_kownledge/python-project-structure-and-jetbrains"
 draft: true
 ---

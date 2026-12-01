@@ -3,11 +3,10 @@ title: SQL-Labs笔记
 published: 2026-08-02
 description: 打个靶场，先射箭再画靶
 tags:
-  - MySQL
-  - SQL注入
-  - web安全
-  - SQLi
-category: 02_知识
+  - "SQL注入"
+  - "MySQL"
+  - "练习"
+category: "网络安全"
 slug: knowledge-base/02_kownledge/sqli-labs-notes
 draft: false
 ---

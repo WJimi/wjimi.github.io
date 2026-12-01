@@ -4,8 +4,10 @@ updated: 2026-11-07
 published: 2026-11-07
 description: 代替还是替代
 tags:
-  - 快捷键
-category: 02_知识
+  - "Codex"
+  - "CLI"
+  - "会话管理"
+category: "软件工程"
 slug: knowledge-base/02_kownledge/AIgent
 draft: false
 ---

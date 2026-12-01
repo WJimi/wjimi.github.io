@@ -4,11 +4,10 @@ updated: 2026-10-13
 published: 2026-09-05
 description: "理解 ASCII 值如何在 MySQL 中用于字符串比较和数据提取"
 tags:
-  - "SQL"
-  - "ASCII"
-  - "MySQL"
   - "SQL注入"
-category: "02_知识"
+  - "盲注"
+  - "ASCII"
+category: "网络安全"
 slug: "knowledge-base/02_kownledge/ascii-blind-injection"
 draft: false
 ---

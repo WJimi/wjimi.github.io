@@ -4,11 +4,10 @@ updated: 2026-10-13
 published: 2026-09-26
 description: loopback、0.0.0.0、NAT/桥接、端口映射：为什么虚拟机里的 localhost 不是宿主机
 tags:
-  - 网络
-  - 虚拟机
-  - Docker
-  - HTTP
-category: 02_知识
+  - "网络"
+  - "Docker"
+  - "端口"
+category: "计算机基础"
 slug: knowledge-base/02_kownledge/which-machine-is-localhost
 draft: false
 ---

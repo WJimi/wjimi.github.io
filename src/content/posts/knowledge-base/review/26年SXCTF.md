@@ -3,10 +3,11 @@ title: SXCTF WP比赛题解
 published: 2026-08-11
 description: 26年暑假期间的SXCTF四校联合友谊赛
 tags:
-  - SXCTF
-  - misc
-  - Web
-category: WP
+  - "CTF"
+  - "WP"
+  - "Web安全"
+  - "Misc"
+category: "网络安全"
 slug: knowledge-base/review/sxctf-wp
 draft: false
 ---
