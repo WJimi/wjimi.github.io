@@ -8,7 +8,7 @@ tags:
   - "代码块"
   - "示例"
 category: "博客维护"
-image: ./images/firefly3.avif
+image: ../../images/guide/code-examples/01-cover-firefly-character.avif
 slug: guide/code-examples
 draft: true
 ---

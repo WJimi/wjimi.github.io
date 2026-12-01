@@ -28,7 +28,7 @@ draft: true
 
 ## 图片
 
-![Firefly](../images/1.avif)
+![Firefly 首页](../../images/guide/encrypted-demo/01-firefly-homepage.avif)
 
 ## GitHub 仓库卡片
 

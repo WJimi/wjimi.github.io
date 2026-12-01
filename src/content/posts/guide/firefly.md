@@ -8,7 +8,7 @@ tags:
   - "Astro"
   - "模板"
 category: "博客维护"
-image: ./images/firefly2.avif
+image: ../../images/guide/firefly/01-cover-firefly-character.avif
 slug: guide/firefly
 draft: true
 ---
@@ -32,7 +32,7 @@ draft: true
 
 ::github{repo="saicaca/fuwari"}
 
-![Firefly](../images/1.avif)
+![Firefly 首页](../../images/guide/firefly/02-firefly-homepage.avif)
 
 
 ## 🚀 技术架构

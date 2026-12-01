@@ -40,7 +40,7 @@ draft: false
     
 - 5 个 StatTrak™ 隐秘级皮肤，可以产出 StatTrak™ 刀具
     
-![](CS2_trade_contact_up.png)
+![CS2 汰换合约流程图](../../../images/romp/cs2/cs2-trade-contact-up/01-trade-up-contract-flow.png)
 
 ---
 
@@ -71,7 +71,7 @@ draft: false
 
 ## **刀具与手套汰换**
 
-![](Knife-Glove-Trade-Ups.jpg)
+![刀具与手套汰换示意图](../../../images/romp/cs2/cs2-trade-contact-up/02-knife-glove-trade-ups.jpg)
 
 刀具和手套汰换需要：
 
@@ -137,7 +137,7 @@ draft: false
 
 ## **如何计算产出磨损值**
 
-![](How-Output-Float-Is-Calculated.jpg)
+![产出磨损值计算示意](../../../images/romp/cs2/cs2-trade-contact-up/03-output-float-calculation.jpg)
 
 磨损值（Float）是汰换合约中最重要的因素之一
 

@@ -38,12 +38,12 @@ True_lOve_i2_supReMe即True love is supreme，符合题目名称
 
 **2.使用隐写工具wbStego4打开皮迪符.pdf，密码输入True_lOve_i2_supReMe**
 
-![480](../../images/办公室爱情.png)
+![wbStego 密码输入](../../../images/knowledge-base/review/sxctf-wp/01-password-required.png)
 保存到pass.txt，打开得到this_is_pAssw0rd@!
 
 **3.解压-皮皮特的外套.zip，密码输入this_is_pAssw0rd@!**
 
-![403](../../images/办公室爱情1.png)
+![压缩包文件列表](../../../images/knowledge-base/review/sxctf-wp/02-archive-file-list.png)
 
 是各种颜色的幻灯片，除了白色出现7种颜色，猜测为7进制，白色为间隔
 
@@ -77,16 +77,16 @@ SXCTF{10ve_exCe1_!!!}
 **解题步骤**
 
 修复二维码，反转，颜色的反转，目标：灰色调整为黑色。
-![修复前的二维码|410](../../images/image-20260718112519.png)
+![待修复的二维码|410](../../../images/knowledge-base/review/sxctf-wp/03-broken-qr-code.png)
 
 1. 搜索并打开免费的在线修图网站（例如 [photopea](https://www.photopea.com/#)）。
 2. 把你的二维码图片拖入浏览器中。
 3. 同样在顶部菜单找到：**图像 (Image) -> 调整 (Adjustments) -> 阈值 (Threshold)**。
 4. 将滑块往右拉，直到二维码变黑，截图扫描。
 
-![image-20260722150431627|416](../../images/image-20260722150431627.png)
+![二维码阈值处理界面|416](../../../images/knowledge-base/review/sxctf-wp/04-qr-threshold-editing.png)
 
-![image-20260726120849958|426](../../images/image-20260726120849958.png)
+![二维码扫描结果|426](../../../images/knowledge-base/review/sxctf-wp/05-qr-scan-result.png)
 
 `SXCTF{tHiS_Is_FlaG_Hi}`
 
@@ -100,7 +100,7 @@ SXCTF{10ve_exCe1_!!!}
 
 **分析步骤**
 
-![eeb4696a6a15a45ab7519b15d1ab59ee|280](../../images/eeb4696a6a15a45ab7519b15d1ab59ee.png)
+![东林大佛原图|280](../../../images/knowledge-base/review/sxctf-wp/06-donglin-buddha.png)
 
 **第一步：提取核心视觉特征**
 
@@ -117,7 +117,7 @@ SXCTF{10ve_exCe1_!!!}
 
 **第三步：行政区划确认（锁定城市名）**
 
-![image-20260726124633015|405](../../images/image-20260726124633015.png)
+![东林大佛位置|405](../../../images/knowledge-base/review/sxctf-wp/07-donglin-buddha-location.png)
 
 flag{东林大佛_九江市}
 
@@ -132,17 +132,17 @@ flag{东林大佛_九江市}
 **分析步骤**
 
 1.搜索ID，下载两个文件
-![image-20260726125433928|555](../../images/image-20260726125433928.png)
+![题目描述与作者 ID|555](../../../images/knowledge-base/review/sxctf-wp/08-challenge-description.png)
 
-![554](../../../images/knowledge-base/review/26年SXCTF/misc-2.png)
-![image-20260726125939705|557](../../images/image-20260726125939705.png)
+![泰州街景照片](../../../images/knowledge-base/review/sxctf-wp/09-taizhou-street-photo.png)
+![泰州街景照片二|557](../../../images/knowledge-base/review/sxctf-wp/10-taizhou-street-photo-alt.png)
 
 2.放大可以看到：泰州农村商业银行，酥垚糕点
 
-![image-20260726124759031|364](../../images/image-20260726124759031.png)
+![泰州农商银行与糕点店位置|364](../../../images/knowledge-base/review/sxctf-wp/11-taizhou-bank-location.png)
 上图对应了线索，锁定路口的名称见下图
 
-![image-20260722191348622|551](../../images/image-20260722191348622.png)
+![迎春东路路口地图|551](../../../images/knowledge-base/review/sxctf-wp/12-taizhou-intersection-map.png)
 
 SXCTF{泰州\_迎春东路\_东风南路\_东风北路}
 
@@ -165,7 +165,7 @@ SXCTF{泰州\_迎春东路\_东风南路\_东风北路}
 
 用 010 Editor  解析 ZIP 结构：
 
-![image-20260726135404864|438](../../images/image-20260726135404864.png)
+![ZIP 本地文件头标志位|438](../../../images/knowledge-base/review/sxctf-wp/13-zip-header-flags.png)
 
 **关键矛盾**：本地文件头的 flags 说加密了，但中央目录的 flags 说没加密。
 
@@ -173,10 +173,10 @@ SXCTF{泰州\_迎春东路\_东风南路\_东风北路}
 
  ZIP 结构分析的结果——**中央目录说没加密**。如果中央目录是对的，那 12 字节"加密头"其实就不是加密头，而是 deflate 压缩流的一部分。修改全局方式位标记
 
-![image-20260726135621260|466](../../images/image-20260726135621260.png)
+![ZIP 中央目录标志位|466](../../../images/knowledge-base/review/sxctf-wp/14-zip-central-directory.png)
 直接解压，此时无需密码解压成功，打开flag.txt
 
-![image-20260726135629886|520](../../images/image-20260726135629886.png)
+![flag 文件与解压密码|520](../../../images/knowledge-base/review/sxctf-wp/15-flag-file-password.png)
 
 SXCTF{beCause_nO_PassWOrd}
 
@@ -434,11 +434,11 @@ Only admin can read the secret recipe.
 
 选中guest部分，更改为admin
 
-![image-20260726163033459|628](../../images/image-20260726163033459.png)
+![修改 admin Cookie|628](../../../images/knowledge-base/review/sxctf-wp/16-forge-admin-cookie.png)
 
 #### 5. 用伪造 Cookie 访问 /admin
 
-![image-20260726163718079|630](../../images/image-20260726163718079.png)
+![admin 权限页面|630](../../../images/knowledge-base/review/sxctf-wp/17-admin-page-access.png)
 
 SXCTF{966edd20-ee49-4f58-9991-85cfc1464f95}
 
@@ -570,15 +570,15 @@ SXCTF{D0oOM_XSS_1s_ez_right?cba853a301dd}
 **解题步骤**
 
 1.一个登录界面
-![image-20260726140617005|388](../../images/image-20260726140617005.png)
+![JWT 登录页|388](../../../images/knowledge-base/review/sxctf-wp/18-jwt-login-page.png)
 
 2.附件解压，源码泄露，admin账号密码明文可见
 
-![image-20260726140457838|476](../../images/image-20260726140457838.png)
+![源码泄露中的管理员密码|476](../../../images/knowledge-base/review/sxctf-wp/19-jwt-source-leak.png)
 
 3.登录即送flag
 
-![image-20260726141539596|586](../../images/image-20260726141539596.png)
+![JWT 登录成功页面|586](../../../images/knowledge-base/review/sxctf-wp/20-jwt-dashboard-flag.png)
 
 SXCTF{e4sy_jwt_n0ne_4lg_byp4ss}
 

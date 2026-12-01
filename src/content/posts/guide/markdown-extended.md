@@ -49,7 +49,7 @@ export const siteConfig: SiteConfig = {
 
 这是 GitHub 官方支持的 5 种基本类型。
 
-![GitHub](../images/github.avif)
+![GitHub 风格提示块](../../images/guide/markdown-extended/01-github-callout.avif)
 
 **基本语法**
 
@@ -170,7 +170,7 @@ export const siteConfig: SiteConfig = {
 ```
 </details>
 
-![Obsidian](../images/obsidian.avif)
+![Obsidian 风格提示块](../../images/guide/markdown-extended/02-obsidian-callout.avif)
 
 ---
 
@@ -202,7 +202,7 @@ export const siteConfig: SiteConfig = {
 ```
 </details>
 
-![VitePress](../images/vitepress.avif)
+![VitePress 风格提示块](../../images/guide/markdown-extended/03-vitepress-callout.avif)
 
 ---
 
@@ -243,7 +243,7 @@ export const siteConfig: SiteConfig = {
 
 </details>
 
-![Docusaurus](../images/docusaurus.avif)
+![Docusaurus 风格提示块](../../images/guide/markdown-extended/04-docusaurus-callout.avif)
 
 ---
 
@@ -266,18 +266,18 @@ export const siteConfig: SiteConfig = {
 **图注恒定底端对齐：** 不论上面的图片长宽如何变化，在同一行的所有图像解释文字（图注）都会对标到一条完美的水平基线上了。
 
 [grid]
-![示例图片一](../images/firefly1.avif)
-![示例图片二](../images/firefly2.avif)
-![示例图片二](../images/firefly3.avif)
+![Firefly 角色插画一](../../images/guide/markdown-extended/05-gallery-firefly-01.avif)
+![Firefly 角色插画二](../../images/guide/markdown-extended/06-gallery-firefly-02.avif)
+![Firefly 角色插画三](../../images/guide/markdown-extended/07-gallery-firefly-03.avif)
 [/grid]
 
 **基本语法**
 
 ```markdown
 [grid]
-![示例图片一](./images/firefly1.avif)
-![示例图片二](./images/firefly2.avif)
-![示例图片二](./images/firefly3.avif)
+![Firefly 角色插画一](../../images/guide/markdown-extended/05-gallery-firefly-01.avif)
+![Firefly 角色插画二](../../images/guide/markdown-extended/06-gallery-firefly-02.avif)
+![Firefly 角色插画三](../../images/guide/markdown-extended/07-gallery-firefly-03.avif)
 [/grid]
 ```
 

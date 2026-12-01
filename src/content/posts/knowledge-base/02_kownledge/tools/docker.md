@@ -292,4 +292,4 @@ docker compose down
 - 只有数据库的 `pgdata` 在 Docker 管理的具名卷里，不在项目目录，备份时用 `pg_dump` 那条命令。
 
 需要我现在执行 `docker builder prune` 帮你腾空间吗？执行前我会先看一眼能回收多少。
-![](../../../../../../HelloWorld.png)
+![指针点击手势梗图](../../../../images/knowledge-base/02_kownledge/docker/01-pointer-touch-meme.png)

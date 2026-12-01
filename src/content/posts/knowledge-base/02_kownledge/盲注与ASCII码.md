@@ -43,10 +43,10 @@ Understanding how ASCII values are used in MySQL for string comparisons and data
 | 123-126  | 最后的符号 | `{`,  \| , `}`, `~`                                                       |
 
 
-![可显示字符](../../images/sqli-ascii-printable.png)
+![ASCII 可显示字符表](../../../images/knowledge-base/02_kownledge/ascii-blind-injection/01-ascii-printable-characters.png)
 
 
-![可控制字符|684](../../images/sqli-ascii-control.png)
+![ASCII 控制字符表|684](../../../images/knowledge-base/02_kownledge/ascii-blind-injection/02-ascii-control-characters.png)
 
 
 所以，脚本能爆出：
