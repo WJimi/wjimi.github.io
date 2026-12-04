@@ -6,7 +6,7 @@ tags:
   - README
 category: KB
 slug: knowledge-base/readme
-draft: false
+draft: true
 pinned: true
 ---
 

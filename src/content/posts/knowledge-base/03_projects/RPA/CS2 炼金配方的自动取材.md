@@ -19,10 +19,10 @@ draft: false
 ## 实践
 
 **放弃掉的路线：冈易buff官方开发者 API**
-它解决的是"程序替我花钱"，而目标变成了"程序帮我找、我自己花钱"，所以退出主线。
+
 留着的原因：以后想拿每件的确切 float 时，
-`/api/market/enterprise/goods/sell_order` 
-是唯一的正规途径（5 秒更新，仅企业 API）。
+
+`/api/market/enterprise/goods/sell_order` 是唯一的正规途径（5 秒更新，仅企业 API）。
 离线副本在项目目录的 `docs/buff_openapi.json`。
 
 下一步问题：把采购清单的结果填回去。否则前面所有"智能"都只是信念，不是知识。
