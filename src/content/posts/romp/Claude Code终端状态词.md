@@ -5,7 +5,7 @@ description: 克劳德·香农
 tags:
   - CLI
   - 趣闻
-category: 软件工程
+category: 游戏与兴趣
 draft: false
 slug: knowledge-base/romp/claude-code-loading
 ---

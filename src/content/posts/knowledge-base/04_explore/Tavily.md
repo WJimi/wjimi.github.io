@@ -10,17 +10,12 @@ category: "软件工程"
 slug: "knowledge-base/04_explore/tavily-and-its-mcp"
 draft: false
 ---
-
 # Tavily 还能用吗，怎么接成 MCP
 
 ## 来源
 
 清理 moon-bridge 遗留时发现，旧 `config.yml` 里配过一个 Tavily key——它是那套
 `web_search: injected` 的搜索后端。整套删掉之后的问题变成：这个 key 还留着干嘛。
-
-## 它解决的问题
-
-一个已经没人调用的第三方 API key，怎么判断它还有没有价值、值不值得接成工具。
 
 ## 待答问题
 
@@ -42,6 +37,5 @@ draft: false
 - 实际现象：`codex mcp add` 已经把 `[mcp_servers.tavily]` 写进 `config.toml`，但命令本身
   没有退出，挂了两分多钟，最后手动 kill；配置是生效的。
 
-## 我的理解
 
 
