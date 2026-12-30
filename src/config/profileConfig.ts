@@ -12,7 +12,7 @@ export const profileConfig: ProfileConfig = {
 	name: "WJimi",
 
 	// 个人签名
-	bio: "知识是问题的产物，而非学习的入口.",
+	bio: "明道若昧，进道若退，夷道若颣",
 
 	// 链接配置
 	// 已经预装的图标集：fa7-brands，fa7-regular，fa7-solid，material-symbols，simple-icons
