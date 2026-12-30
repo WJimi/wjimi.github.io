@@ -46,22 +46,34 @@ export const fontsList: FontDefinition[] = [
 		fallbacks: ["sans-serif"],
 	},
 	{
-		name: "JetBrains Mono",
-		cssVariable: "--font-jetbrains-mono",
+		name: "LXGW WenKai",
+		cssVariable: "--font-lxgw-wenkai",
+		provider: "local",
+		options: {
+			variants: [
+				{
+					src: ["./public/assets/fonts/lxgw-wenkai/LXGWWenKai-Regular.ttf"],
+					weight: "400",
+					style: "normal",
+				},
+				{
+					src: ["./public/assets/fonts/lxgw-wenkai/LXGWWenKai-Medium.ttf"],
+					weight: "500",
+					style: "normal",
+				},
+			],
+		},
+		fallbacks: ["serif"],
+		display: "swap",
+	},
+	{
+		name: "Maple Mono",
+		cssVariable: "--font-maple-mono",
 		provider: "fontsource",
 		weights: ["400", "700"],
-		styles: ["normal"],
-		subsets: ["latin", "cyrillic"],
-		fallbacks: [
-			"ui-monospace",
-			"SFMono-Regular",
-			"Menlo",
-			"Monaco",
-			"Consolas",
-			"Liberation Mono",
-			"Courier New",
-			"monospace",
-		],
+		styles: ["normal", "italic"],
+		subsets: ["latin"],
+		fallbacks: [],
 	},
 	// ─── 本地字体示例 ───
 	// 使用步骤：
@@ -92,19 +104,23 @@ export const fontConfig: FontSelectionConfig = {
 	selected: ["system"],
 
 	// 各区域独立字体设置（填写上方 fonts 中的 cssVariable，留空则使用全局 selected 字体）
-	// 例如：bannerTitleFont: "--font-inter", 表示主页横幅主标题使用 Inter 字体
+	// 阅读区域字体：文章正文、文章标题、摘要、文章卡片和横幅
+	readingFont: "--font-lxgw-wenkai",
 	// 主页横幅主标题字体
-	bannerTitleFont: "--font-zen-maru-gothic",
+	bannerTitleFont: "--font-lxgw-wenkai",
 	// 主页横幅副标题字体
-	bannerSubtitleFont: "--font-inter",
+	bannerSubtitleFont: "--font-lxgw-wenkai",
 	// 导航栏标题字体
 	navbarTitleFont: "",
 	// 代码块字体（用于代码高亮和等宽字体场景）
-	codeFont: "--font-jetbrains-mono",
+	codeFont: "--font-maple-mono",
 
 	// 本地字体子集化配置（构建时由 scripts/subset-fonts.ts 处理）
 	// key 为 fonts 数组中对应的 cssVariable，value 为子集化选项
 	subsetFonts: {
+		"--font-lxgw-wenkai": {
+			extraChars: "",
+		},
 		"--font-greatvibes": {
 			// 额外包含的字符
 			extraChars: "",

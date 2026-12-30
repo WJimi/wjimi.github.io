@@ -63,6 +63,8 @@ export type FontSelectionConfig = {
 	 * 使用 "system" 表示系统字体（不加载任何自定义字体）。
 	 */
 	selected: string | string[];
+	/** 阅读区域（正文、文章标题、摘要、文章卡片、横幅）字体 CSS 变量名 */
+	readingFont?: string;
 	/** 各区域独立字体 CSS 变量名（留空则使用全局 selected 字体） */
 	bannerTitleFont?: string;
 	bannerSubtitleFont?: string;

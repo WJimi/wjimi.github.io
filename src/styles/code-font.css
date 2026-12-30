@@ -1,0 +1,8 @@
+/* Maple Mono 默认支持编程连字；网页代码区域显式关闭，与本地 Maple NL 体验一致。 */
+.custom-md code,
+.expressive-code .frame pre,
+.expressive-code .frame code,
+.expressive-code .title {
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0, "clig" 0, "dlig" 0, "hlig" 0;
+}

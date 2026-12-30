@@ -3,20 +3,21 @@
   "type": "module",
   "version": "6.15.8",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "check": "astro check",
-    "build": "npx tsx scripts/generate-lqips.ts && npx tsx scripts/generate-vndb-covers.ts && astro build && npx tsx scripts/prune-pio-assets.ts && npx tsx scripts/subset-fonts.ts && npx tsx scripts/minify-inline-scripts.ts && pagefind --site dist",
+    "dev": "tsx scripts/ensure-fonts.ts && astro dev",
+    "start": "tsx scripts/ensure-fonts.ts && astro dev",
+    "check": "tsx scripts/ensure-fonts.ts && astro check",
+    "build": "tsx scripts/ensure-fonts.ts && tsx scripts/generate-lqips.ts && tsx scripts/generate-vndb-covers.ts && astro build && tsx scripts/prune-pio-assets.ts && tsx scripts/subset-fonts.ts && tsx scripts/minify-inline-scripts.ts && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",
-    "type-check": "tsc --noEmit --isolatedDeclarations",
+    "type-check": "tsx scripts/ensure-fonts.ts && tsc --noEmit --isolatedDeclarations",
+    "fonts:prepare": "tsx scripts/ensure-fonts.ts",
     "new-dynamic": "tsx scripts/new-dynamic.js",
     "new-d": "tsx scripts/new-dynamic.js",
     "new-post": "node scripts/new-post.js",
     "format": "biome format --write ./src ./scripts",
     "lint": "biome check --write ./src ./scripts",
     "preinstall": "npx only-allow pnpm",
-    "lqips": "npx tsx scripts/generate-lqips.ts"
+    "lqips": "tsx scripts/generate-lqips.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",

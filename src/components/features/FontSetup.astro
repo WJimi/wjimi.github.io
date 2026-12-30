@@ -43,6 +43,7 @@ const bodyFontFamily =
 		: SYSTEM_FONT_STACK;
 
 // 各区域字体 CSS 变量值
+const readingFontVar = fontConfig.enable ? fontConfig.readingFont || "" : "";
 const bannerTitleFontVar = fontConfig.enable
 	? fontConfig.bannerTitleFont || ""
 	: "";
@@ -54,9 +55,9 @@ const navbarTitleFontVar = fontConfig.enable
 	: "";
 const codeFontVar = fontConfig.enable ? fontConfig.codeFont || "" : "";
 // --font-code 由 fontConfig.codeFont 决定，行内代码和代码块统一引用它
-// 末尾始终带 MONO_FONT_STACK 保底，避免 codeFont 为空时 var() 解析失败导致字体回退到正文字体
+// Maple 等拉丁代码字体未覆盖的中文交给阅读字体，再由 MONO_FONT_STACK 保底
 const codeFontFamily = codeFontVar
-	? `var(${codeFontVar}, ${MONO_FONT_STACK})`
+	? `var(${codeFontVar}, ${MONO_FONT_STACK}), var(--font-reading, ${MONO_FONT_STACK})`
 	: MONO_FONT_STACK;
 ---
 
@@ -74,6 +75,7 @@ const codeFontFamily = codeFontVar
   set:html={`
   :root {
     --font-code: ${codeFontFamily};
+    ${readingFontVar ? `--font-reading: var(${readingFontVar}, inherit);` : ""}
     ${bannerTitleFontVar ? `--font-banner-title: var(${bannerTitleFontVar}, inherit);` : ""}
     ${bannerSubtitleFontVar ? `--font-banner-subtitle: var(${bannerSubtitleFontVar}, inherit);` : ""}
     ${navbarTitleFontVar ? `--font-navbar-title: var(${navbarTitleFontVar}, inherit);` : ""}

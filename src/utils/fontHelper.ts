@@ -11,6 +11,7 @@ import type { FontSelectionConfig } from "../types/fontConfig";
  *
  * 包括：
  * - selected 中的非 "system" 值
+ * - readingFont 阅读区域字体
  * - bannerTitleFont / bannerSubtitleFont / navbarTitleFont 区域覆盖
  * - codeFont 代码块字体
  *
@@ -30,6 +31,7 @@ export function collectUsedFontCssVars(
 		used.add(sel);
 	}
 
+	if (config.readingFont) used.add(config.readingFont);
 	if (config.bannerTitleFont) used.add(config.bannerTitleFont);
 	if (config.bannerSubtitleFont) used.add(config.bannerSubtitleFont);
 	if (config.navbarTitleFont) used.add(config.navbarTitleFont);

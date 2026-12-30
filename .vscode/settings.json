@@ -1,0 +1,6 @@
+{
+  "editor.fontFamily": "'Maple Mono NL NF CN', Consolas, 'Courier New', monospace",
+  "editor.fontLigatures": false,
+  "terminal.integrated.fontFamily": "'Maple Mono NL NF CN', Consolas, 'Courier New', monospace",
+  "terminal.integrated.fontLigatures.enabled": false
+}

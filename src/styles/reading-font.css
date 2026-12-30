@@ -1,0 +1,17 @@
+/* 阅读区域使用霞鹜文楷；界面控件继续继承系统无衬线字体。 */
+.custom-md,
+.post-card-title,
+.post-card-wrapper .description,
+#post-container [data-pagefind-meta="title"],
+.banner-post-title,
+.banner-post-description,
+.banner-page-title {
+  font-family: var(--font-reading, inherit);
+  font-synthesis-weight: none;
+}
+
+/* 文楷只提供 400/500 字重；禁用浏览器合成粗体，避免标题发虚。 */
+.banner-title,
+.banner-subtitle {
+  font-synthesis-weight: none;
+}

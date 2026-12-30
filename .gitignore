@@ -36,6 +36,9 @@ yarn.lock
 # docs
 Firefly-docs/
 
+# downloaded full font sources (build-time cache; visitor-facing files are subset in dist)
+public/assets/fonts/lxgw-wenkai/*.ttf
+
 # lite 版本
 Firefly-Lite/
 
