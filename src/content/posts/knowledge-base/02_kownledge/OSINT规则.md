@@ -1,13 +1,12 @@
 ---
-title: 中国手机号 11 位的分布规则
-updated: 2026-10-13
+title: OSINT规则
+updated: 2026-12-30
 published: 2026-09-27
-description: 11 位怎么分段、每位的取值范围、55 个号段归谁，以及能把空号段卡住的严格正则
+description: 规则怪谈，设计师你是否用心良苦
 tags:
-  - "手机号"
-  - "正则表达式"
-  - "通信"
-category: "计算机基础"
+  - 手机号
+  - 通信
+category: 计算机基础
 slug: knowledge-base/02_kownledge/cn-mobile-number-segments
 draft: false
 ---

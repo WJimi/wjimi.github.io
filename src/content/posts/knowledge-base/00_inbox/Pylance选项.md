@@ -29,4 +29,6 @@ Pylance（Python 语言服务器，底层是Pyright静态类型检查器）
 - 极其严格，是给类型规范很成熟的大型项目或库开发的选项。
 - 初学者开这个会被报错劝退。
 
+python.analysis.typeCheckingMode
+
 ![VScode的Pylance设置界面](../../../images/knowledge-base/00_index/pylance-options/typeCheckingMode.png)

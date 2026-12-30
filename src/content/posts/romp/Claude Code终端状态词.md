@@ -9,6 +9,22 @@ category: 游戏与兴趣
 draft: false
 slug: knowledge-base/romp/claude-code-loading
 ---
+突然发现，人类给AI起名字这件事还挺浪漫
+的。
+Anthropic 翻开了诗集：
+Haiku丨排句
+Sonnet|十四行诗
+Opus|乐曲
+Fable|寓言
+OpenAl 仰望了星空：
+Luna1月亮
+Sol|太阳
+Astra|群星
+人类把文明里最美好的词汇，都送给了自己创
+造的人工智能。
+直到字节跳动掀开了蒸笼。
+豆包。
+
 前言
 
 Claude Code 在干活时，终端会滚动一堆有趣的 …ing 状态词，官方没有公开完整列表，社区 逆向 / 扒源码整理出 187 个左右。下面按「字母序 + 场景分类」一次性整理齐全，方便你写脚本、做监控、玩梗。

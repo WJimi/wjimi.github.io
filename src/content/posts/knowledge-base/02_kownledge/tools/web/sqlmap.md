@@ -3,11 +3,11 @@ title: sqlmap
 published: 2026-03-28
 description: sqlmap知多少
 tags:
-  - "SQL注入"
-  - "Web安全"
-  - "工具"
-category: "网络安全"
-slug: knowledge-base/02_kownledge/sqlmap
+  - SQL注入
+  - Web安全
+  - 工具
+category: 网络安全
+slug: knowledge-base/02_kownledge/web/sqlmap
 draft: false
 ---
 结构上以**选项参数速查表**和**工具缺陷深度分析**为主线，保留了必要的安装与验证路径，但将重点放在“sqlmap 在哪些情况下会失效”以及“为什么会失效”。

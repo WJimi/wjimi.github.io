@@ -3,11 +3,11 @@ title: dvcs-ripper
 published: 2026-03-28
 description: 目录扫描工具
 tags:
-  - "Web安全"
-  - "目录扫描"
-  - "工具"
-category: "网络安全"
-slug: knowledge-base/02_kownledge/dir_scan/dvcs-ripper
+  - Web安全
+  - 目录扫描
+  - 工具
+category: 网络安全
+slug: knowledge-base/02_kownledge/web/dir_scan/dvcs-ripper
 draft: false
 ---
 好的，我们来逐字解析这条命令：

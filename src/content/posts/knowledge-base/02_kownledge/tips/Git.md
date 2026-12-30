@@ -4,11 +4,11 @@ updated: 2026-11-08
 published: 2026-11-08
 description: 拜读过林纳斯自传
 tags:
-  - "Git"
-  - "CLI"
-  - "速查"
-category: "软件工程"
-slug: knowledge-base/02_kownledge/gitsth
+  - Git
+  - CLI
+  - 速查
+category: 软件工程
+slug: knowledge-base/02_kownledge/git-sth
 draft: false
 ---
 

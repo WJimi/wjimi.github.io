@@ -3,11 +3,11 @@ title: dirsearch
 published: 2026-03-28
 description: 目录扫描工具
 tags:
-  - "Web安全"
-  - "目录扫描"
-  - "工具"
-category: "网络安全"
-slug: knowledge-base/02_kownledge/dir_scan/dirsearch
+  - Web安全
+  - 目录扫描
+  - 工具
+category: 网络安全
+slug: knowledge-base/02_kownledge/web/dir_scan/dirsearch
 draft: false
 ---
 好的，我们以“第一性原理”的方式重新认识 **dirsearch**，把它从“一个工具”变成你真正理解并灵活运用的武器。

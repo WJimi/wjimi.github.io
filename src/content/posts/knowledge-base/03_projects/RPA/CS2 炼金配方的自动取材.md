@@ -14,8 +14,7 @@ draft: false
 
 # CS2 炼金配方的自动取材
 ## 实践
-::github{repo="WJimi/cs2-tradeup-forge"}
-
+::github{repo="WJimi/cs2-tradeup"}
 
 
 **放弃掉的路线：冈易buff官方开发者 API**
@@ -26,4 +25,3 @@ draft: false
 
 离线副本在项目目录的 `docs/buff_openapi.json`。
 
-下一步问题：把采购清单的结果填回去。否则前面所有"智能"都只是信念，不是知识。

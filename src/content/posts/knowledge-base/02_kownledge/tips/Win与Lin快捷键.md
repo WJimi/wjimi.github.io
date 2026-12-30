@@ -1,14 +1,14 @@
 ---
 title: Windows 与 Linux 命令行快捷键
-updated: 2026-10-13
+updated: 2026-12-30
 published: 2026-10-06
-description: CMD / PowerShell / Bash 编辑浏览时常用的快捷键对照，它们又为何不一样
+description: CMD / PowerShell / Bash 快捷键对照
 tags:
-  - "CLI"
-  - "Windows"
-  - "Linux"
-category: "软件工程"
-slug: knowledge-base/02_kownledge/tips/windows-linux-cli-shortcuts
+  - CLI
+  - Windows
+  - Linux
+category: 软件工程
+slug: knowledge-base/02_kownledge/tips/winlin-cli-shortcuts
 draft: false
 ---
 
