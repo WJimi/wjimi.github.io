@@ -63,6 +63,59 @@ const viteCacheDir =
 		? "node_modules/.vite-build"
 		: "node_modules/.vite-dev");
 
+const activeI18nPlugin = {
+	name: "firefly-active-i18n",
+	enforce: "pre",
+	load(id) {
+		const normalizedId = id.replace(/\\/g, "/");
+		if (!normalizedId.endsWith("/src/i18n/translation.ts")) return null;
+
+		const locales = {
+			en: { exportName: "en", file: "en.ts" },
+			en_us: { exportName: "en", file: "en.ts" },
+			en_gb: { exportName: "en", file: "en.ts" },
+			en_au: { exportName: "en", file: "en.ts" },
+			zh_cn: { exportName: "zh_CN", file: "zh_CN.ts" },
+			zh_tw: { exportName: "zh_TW", file: "zh_TW.ts" },
+			ja: { exportName: "ja", file: "ja.ts" },
+			ja_jp: { exportName: "ja", file: "ja.ts" },
+			ru: { exportName: "ru", file: "ru.ts" },
+			ru_ru: { exportName: "ru", file: "ru.ts" },
+			ko: { exportName: "ko", file: "ko.ts" },
+			ko_kr: { exportName: "ko", file: "ko.ts" },
+		};
+		const active =
+			locales[String(siteConfig.lang || "en").toLowerCase()] || locales.en;
+		const hasChineseFallback = active.exportName !== "zh_CN";
+		const hasEnglishFallback = active.exportName !== "en";
+		const imports = [
+			`import { ${active.exportName} as activeTranslation } from "./languages/${active.file}";`,
+		];
+		if (hasChineseFallback) {
+			imports.push(
+				'import { zh_CN as chineseFallback } from "./languages/zh_CN.ts";',
+			);
+		}
+		if (hasEnglishFallback) {
+			imports.push(
+				'import { en as englishFallback } from "./languages/en.ts";',
+			);
+		}
+		const englishFallback = hasEnglishFallback
+			? "englishFallback[key]"
+			: "activeTranslation[key]";
+		const chineseFallback = hasChineseFallback
+			? "if (!value) { const chineseValue = chineseFallback[key]; if (chineseValue) return chineseValue; }"
+			: "";
+
+		return [
+			...imports,
+			"export function getTranslation() { return activeTranslation; }",
+			`export function i18n(key) { const value = activeTranslation[key]; ${chineseFallback} return value || ${englishFallback}; }`,
+		].join("\n");
+	},
+};
+
 const adapter = process.env.CF_WORKERS
 	? cloudflare({
 			prerenderEnvironment: "node",
@@ -338,7 +391,7 @@ export default defineConfig({
 		}),
 	},
 	vite: {
-		plugins: [tailwindcss()],
+		plugins: [activeI18nPlugin, tailwindcss()],
 		// dev 与 build 使用同一 node_modules/.vite 时，构建会改写依赖预构建缓存，
 		// 让正在运行的 dev server 在下一页请求时被迫重新优化并刷新模块。
 		// 分开缓存目录，避免两种命令互相失效。
