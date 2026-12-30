@@ -4,7 +4,11 @@
  */
 
 :root:has(#post-container) {
-  --docs-header-height: var(--navbar-clearance);
+  /*
+   * 顶栏不固定时，左右栏先随正文滚动，到达视口顶部后再吸附；
+   * 顶栏固定时才为它让出导航栏高度。
+   */
+  --docs-header-height: 0px;
   --docs-bg: oklch(0.975 0 0);
   --docs-text: oklch(0.235 0 0);
   --docs-muted: oklch(0.48 0 0);
@@ -20,6 +24,10 @@
   --docs-content-width: 48rem;
   --docs-gap: 2rem;
   background-color: var(--docs-bg);
+}
+
+body.sticky-navbar:has(#post-container) {
+  --docs-header-height: var(--navbar-clearance);
 }
 
 :root.dark:has(#post-container) {
