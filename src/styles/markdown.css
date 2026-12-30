@@ -156,17 +156,21 @@
 .custom-md {
   table {
     @apply my-4;
-    min-width: 100%;
-    width: max-content;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     border-collapse: separate;
     border-spacing: 0;
+    border: 1px solid var(--line-color);
     border-radius: calc(var(--radius-large) - 0.5rem);
+    background-color: var(--card-bg);
     overflow: hidden;
   }
 
   .horizontal-scroll-container {
     @apply my-4;
     border-radius: calc(var(--radius-large) - 0.5rem);
+    background-color: var(--card-bg);
   }
 
   .horizontal-scroll-container > table {
@@ -175,43 +179,44 @@
 
   th,
   td {
-    @apply px-3 py-2 text-left;
-    min-width: 120px;
+    @apply text-left;
+    padding: 10px;
+    min-width: 0;
+    vertical-align: middle;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
     border: none;
-    word-break: break-word;
+    border-bottom: 1px solid var(--line-color);
+    font-size: 14px;
+    line-height: 1.6;
+  }
 
-    &:not(:last-child) {
-      border-right: 1px solid var(--line-color);
-    }
+  tr:last-child td {
+    border-bottom: 0;
   }
 
   th {
-    @apply bg-(--btn-regular-bg) font-semibold text-(--deep-text) border-b border-(--line-color);
+    background-color: oklch(0.94 0 0);
+    color: var(--deep-text);
+    font-weight: 600;
   }
 
   td {
-    @apply bg-(--card-bg);
+    background-color: transparent;
+    color: var(--deep-text);
   }
 
-  tr:nth-child(even) td {
-    @apply bg-(--btn-plain-bg-active);
+  td code,
+  th code {
+    max-width: 100%;
+    overflow: visible;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
   }
 }
 
-body.wallpaper-transparent .custom-md {
-  .horizontal-scroll-container {
-    background-color: var(--card-bg-transparent);
-  }
-
-  th {
-    background-color: color-mix(in oklch, var(--btn-regular-bg) 72%, transparent);
-  }
-
-  td {
-    background-color: color-mix(in oklch, var(--card-bg-transparent) 92%, transparent);
-  }
-
-  tr:nth-child(even) td {
-    background-color: color-mix(in oklch, var(--btn-plain-bg-active) 68%, transparent);
-  }
+:root.dark .custom-md th {
+  background-color: oklch(0.25 0 0);
 }

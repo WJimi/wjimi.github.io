@@ -645,10 +645,18 @@ $effect(() => {
 						<Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.75rem]"></Icon>
 					</div>
 				</button>
-				<div id="hueValue" class="transition bg-(--btn-regular-bg) rounded-md flex justify-center
-				font-bold items-center text-(--btn-content)">
+				<button
+					type="button"
+					id="hueValue"
+					title={`${i18n(I18nKey.neutralBluePalette)} 361`}
+					aria-label={`${i18n(I18nKey.neutralBluePalette)} 361`}
+					aria-pressed={hue === NEUTRAL_BLUE_PRESET_HUE}
+					class="transition cursor-pointer bg-(--btn-regular-bg) hover:bg-(--btn-regular-bg-hover) rounded-md flex justify-center
+					font-bold items-center text-(--btn-content) active:scale-90"
+					onclick={selectNeutralBluePreset}
+				>
 					{hue}
-				</div>
+				</button>
 			</div>
 			<div class="hue-slider-shell w-full h-6 px-1 bg-[oklch(0.80_0.10_0)] dark:bg-[oklch(0.70_0.10_0)] rounded-md select-none">
 				<input aria-label={i18n(I18nKey.themeColor)} type="range" min="0" max="360" value={Math.min(hue, 360)}
@@ -658,18 +666,6 @@ $effect(() => {
 					   }}
 					   class="slider" id="colorSlider" step="5" style="width: 100%">
 			</div>
-			<button
-				type="button"
-				class="neutral-blue-preset w-full btn-regular rounded-md py-2 px-3 mt-2 flex items-center gap-2.5 active:scale-95 transition-all"
-				class:is-active={hue === NEUTRAL_BLUE_PRESET_HUE}
-				aria-pressed={hue === NEUTRAL_BLUE_PRESET_HUE}
-				onclick={selectNeutralBluePreset}
-			>
-				<span class="palette-swatch" aria-hidden="true"></span>
-				<span class="text-sm flex-1 text-left">{i18n(I18nKey.neutralBluePalette)}</span>
-				<span class="preset-radio" aria-hidden="true"></span>
-				<span class="text-xs opacity-60 font-mono">361</span>
-			</button>
 		</div>
 		{/if}
 

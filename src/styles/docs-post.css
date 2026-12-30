@@ -5,14 +5,15 @@
 
 :root:has(#post-container) {
   --docs-header-height: var(--navbar-clearance);
-  --docs-bg: oklch(0.985 0 0);
+  --docs-bg: oklch(0.975 0 0);
   --docs-text: oklch(0.235 0 0);
-  --docs-muted: oklch(0.5 0 0);
+  --docs-muted: oklch(0.48 0 0);
   --docs-faint: oklch(0.64 0 0);
-  --docs-line: oklch(0.905 0 0);
+  --docs-line: oklch(0.90 0 0);
   --docs-line-strong: color-mix(in oklab, var(--docs-text) 12%, transparent);
   --docs-hover: color-mix(in oklab, var(--docs-text) 5%, transparent);
   --docs-active: oklch(0.94 0 0);
+  --docs-nav-text: oklch(0.42 0 0);
   --docs-accent: var(--primary);
   --docs-left-width: 16rem;
   --docs-right-width: 16rem;
@@ -30,6 +31,7 @@
   --docs-line-strong: color-mix(in oklab, white 12%, transparent);
   --docs-hover: color-mix(in oklab, white 6%, transparent);
   --docs-active: oklch(0.24 0 0);
+  --docs-nav-text: oklch(0.78 0 0);
 }
 
 html {
@@ -162,6 +164,22 @@ body:has(#post-container) #post-container .meta-icon .text-xl {
   font-size: 1.1rem !important;
 }
 
+/* 文章正文层级向参考文档站收敛。 */
+body:has(#post-container) #post-container .custom-md h2 {
+  margin-top: 2.75rem;
+  margin-bottom: 0.75rem;
+  color: var(--docs-text);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+body:has(#post-container) #post-container .custom-md p,
+body:has(#post-container) #post-container .custom-md li {
+  color: var(--docs-muted);
+  line-height: 1.625;
+}
+
 /* 文章页代码块：去掉仿终端三点标题栏，保留语言徽章和复制按钮。 */
 body:has(#post-container) .expressive-code .frame .header {
   display: none !important;
@@ -248,11 +266,12 @@ body:has(#post-container) .related-list {
 
 body:has(#post-container) .related-item {
   display: block;
-  padding: 0.32rem 0.5rem;
-  border-radius: 0.375rem;
-  color: var(--docs-muted);
-  font-size: 0.8125rem;
-  line-height: 1.45;
+  min-height: 2rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--docs-nav-text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   text-decoration: none;
   overflow-wrap: anywhere;
   transition:

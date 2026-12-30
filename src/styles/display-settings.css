@@ -176,57 +176,6 @@
 	justify-content: center;
 }
 
-/* 中性蓝预设：保留色相滑块，同时提供一个独立可选方案 */
-#display-setting .neutral-blue-preset {
-	color: var(--deep-text);
-}
-
-#display-setting .neutral-blue-preset.is-active {
-	color: var(--deep-text);
-	background-color: var(--btn-regular-bg-hover);
-	box-shadow: none;
-}
-
-#display-setting .palette-swatch {
-	width: 1.25rem;
-	height: 1.25rem;
-	flex-shrink: 0;
-	border-radius: 0.375rem;
-	border: 1px solid var(--line-color);
-	background: linear-gradient(
-		135deg,
-		var(--card-bg) 0 55%,
-		oklch(0.55 0.17 255) 55% 100%
-	);
-}
-
-#display-setting .preset-radio {
-	position: relative;
-	width: 1rem;
-	height: 1rem;
-	flex-shrink: 0;
-	border-radius: 999px;
-	border: 1px solid color-mix(in oklab, var(--deep-text) 28%, transparent);
-	background: transparent;
-	transition: border-color 0.15s ease;
-}
-
-#display-setting .neutral-blue-preset:hover .preset-radio {
-	border-color: color-mix(in oklab, var(--deep-text) 45%, transparent);
-}
-
-#display-setting .neutral-blue-preset.is-active .preset-radio {
-	border-color: var(--primary);
-}
-
-#display-setting .neutral-blue-preset.is-active .preset-radio::after {
-	content: "";
-	position: absolute;
-	inset: 3px;
-	border-radius: inherit;
-	background: var(--primary);
-}
-
 /* 361 预设代号不能直接参与色相角度计算，这里用中性色覆盖相关控件 */
 :root[data-palette="neutral-blue"] #display-setting .section-title {
 	color: oklch(0.20 0 0);
