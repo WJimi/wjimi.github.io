@@ -31,6 +31,8 @@ type TocPathEntry = {
 
 type TocPathGeometry = {
 	entries: TocPathEntry[];
+	/** CSS clip-path uses the SVG path's bounding box, so y values need this origin offset. */
+	clipOffsetY: number;
 };
 
 const ACTIVE_VIEWPORT_BOTTOM_MARGIN = 50;
@@ -245,14 +247,21 @@ export class TOCManager {
 
 		for (let i = 0; i < this.tocItems.length; i++) {
 			const item = this.tocItems[i];
+			// Swup 替换容器后，旧实例可能在清理前访问到已经脱离文档的目录项。
+			if (!tocContent.contains(item)) return;
 			const style = getComputedStyle(item);
 			const level = this.getItemDepthLevel(item);
 			const rail = 8.5 + level * 8;
-			const top = item.offsetTop + Number.parseFloat(style.paddingTop);
-			const bottom =
-				item.offsetTop +
-				item.clientHeight -
-				Number.parseFloat(style.paddingBottom);
+			const paddingTop = Number.parseFloat(style.paddingTop);
+			const paddingBottom = Number.parseFloat(style.paddingBottom);
+			if (!Number.isFinite(paddingTop) || !Number.isFinite(paddingBottom)) {
+				return;
+			}
+			const top = item.offsetTop + paddingTop;
+			const bottom = item.offsetTop + item.clientHeight - paddingBottom;
+			if (!Number.isFinite(top) || !Number.isFinite(bottom) || bottom <= top) {
+				return;
+			}
 
 			if (i === 0) {
 				pathData += ` M${rail} ${top} L${rail} ${bottom}`;
@@ -308,9 +317,10 @@ export class TOCManager {
 			});
 		}
 
+		const clipOffsetY = basePath.getBBox().y;
 		this.activePath = activePath;
 		this.activeDot = dot;
-		this.pathGeometry = { entries };
+		this.pathGeometry = { entries, clipOffsetY };
 	}
 
 	private getItemDepthLevel(item: HTMLElement): number {
@@ -380,7 +390,9 @@ export class TOCManager {
 		const lastEntry = entries[lastIndex];
 		if (!firstEntry || !lastEntry) return;
 
-		this.activePath.style.clipPath = `polygon(0px ${firstEntry.top}px, 100% ${firstEntry.top}px, 100% ${lastEntry.bottom}px, 0px ${lastEntry.bottom}px)`;
+		const clipTop = firstEntry.top - this.pathGeometry.clipOffsetY;
+		const clipBottom = lastEntry.bottom - this.pathGeometry.clipOffsetY;
+		this.activePath.style.clipPath = `polygon(0px ${clipTop}px, 100% ${clipTop}px, 100% ${clipBottom}px, 0px ${clipBottom}px)`;
 
 		const currentScrollY = window.scrollY;
 		if (this.lastScrollY !== null) {

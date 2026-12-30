@@ -1,5 +1,11 @@
 /* Layout specific styles */
 
+:root {
+    /* 全站统一顶栏尺寸；内容起点为顶栏高度加 1rem 间距 */
+    --navbar-height: 3.75rem;
+    --navbar-clearance: 4.75rem;
+}
+
 /* 用户关闭时隐藏横幅标题（需要足够特异性覆盖 fullscreen/overlay 的 display: flex !important） */
 html[data-banner-title-enabled="false"] #wallpaper-wrapper.wallpaper-fullscreen .banner-home-text-overlay,
 html[data-banner-title-enabled="false"] #wallpaper-wrapper.wallpaper-overlay .banner-home-text-overlay {
@@ -317,8 +323,8 @@ html.is-page-transitioning .banner-home-text-overlay {
     }
     
     body .absolute.w-full.z-30.mobile-main-no-banner {
-        top: 5.5rem !important;
-        min-height: calc(100vh - 5.5rem) !important;
+        top: var(--navbar-clearance) !important;
+        min-height: calc(100vh - var(--navbar-clearance)) !important;
         /* 内容区域快速上移 */
         transition: top 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s !important;
     }
@@ -453,8 +459,8 @@ html.is-page-transitioning .banner-home-text-overlay {
 
 /* 当banner被禁用时的布局样式 */
 .no-banner-layout {
-    top: 5.5rem !important;
-    min-height: calc(100vh - 5.5rem) !important;
+    top: var(--navbar-clearance) !important;
+    min-height: calc(100vh - var(--navbar-clearance)) !important;
 }
 
 /* 全屏壁纸模式：主内容在壁纸下方 */
@@ -465,8 +471,8 @@ html[data-wallpaper-mode="fullscreen"] .absolute.w-full.z-30.no-banner-layout {
 /* 移动端当banner被禁用时的布局样式 */
 @media (max-width: 1023px) {
     .absolute.w-full.z-30.no-banner-layout {
-        top: 5.5rem !important;
-        min-height: calc(100vh - 5.5rem) !important;
+        top: var(--navbar-clearance) !important;
+        min-height: calc(100vh - var(--navbar-clearance)) !important;
         transition: none !important; /* 移除过渡动画，立即应用位置 */
     }
 }
@@ -474,8 +480,8 @@ html[data-wallpaper-mode="fullscreen"] .absolute.w-full.z-30.no-banner-layout {
 /* 小屏手机当banner被禁用时的布局样式 */
 @media (max-width: 480px) {
     .absolute.w-full.z-30.no-banner-layout {
-        top: 5.5rem !important;
-        min-height: calc(100vh - 5.5rem) !important;
+        top: var(--navbar-clearance) !important;
+        min-height: calc(100vh - var(--navbar-clearance)) !important;
         transition: none !important;
     }
 }
@@ -483,8 +489,8 @@ html[data-wallpaper-mode="fullscreen"] .absolute.w-full.z-30.no-banner-layout {
 /* 平板设备当banner被禁用时的布局样式 */
 @media (min-width: 768px) and (max-width: 1023px) {
     .absolute.w-full.z-30.no-banner-layout {
-        top: 5.5rem !important;
-        min-height: calc(100vh - 5.5rem) !important;
+        top: var(--navbar-clearance) !important;
+        min-height: calc(100vh - var(--navbar-clearance)) !important;
         transition: none !important;
     }
 }
@@ -498,7 +504,7 @@ html[data-wallpaper-mode="fullscreen"] .absolute.w-full.z-30.no-banner-layout {
     }
     
     /* 主内容区域位置调整 - 确保在banner下面，但不影响非首页 */
-    /* 仅在 banner 模式下应用，其他模式（全屏壁纸/纯色）使用默认的 5.5rem */
+    /* 仅在 banner 模式下应用，其他模式使用默认的内容起点 */
     body.enable-banner .absolute.w-full.z-30:not(.mobile-main-no-banner):not(.no-banner-layout) {
         top: calc(var(--banner-height) - 3.5rem) !important;
         min-height: calc(100vh - (var(--banner-height) - 3.5rem)) !important;
@@ -806,7 +812,7 @@ html[data-wallpaper-mode="fullscreen"] body:not(.sticky-navbar) #top-row {
 /* 点击滚动指示器跳转到文章列表时，避免被固定导航栏遮挡 */
 /* 排除overlay和none模式和banner模式，避免scroll-margin-top影响视觉间距 */
 html:not([data-wallpaper-mode="overlay"]):not([data-wallpaper-mode="none"]):not([data-wallpaper-mode="banner"]) body.sticky-navbar #main-grid {
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: var(--navbar-clearance);
 }
 
 /* Fullscreen 模式下主内容在壁纸下方，用 relative 定位紧跟壁纸 */
@@ -827,8 +833,8 @@ html[data-wallpaper-mode="fullscreen"] body:not(.wallpaper-initialized) .w-full.
 
     /* Fullscreen 模式下主内容使用 relative 定位，需要匹配 pointer-events-none 类 */
     .w-full.z-30.pointer-events-none.mobile-main-no-banner {
-        top: 5.5rem !important;
-        min-height: calc(100vh - 5.5rem) !important;
+        top: var(--navbar-clearance) !important;
+        min-height: calc(100vh - var(--navbar-clearance)) !important;
         transition: top 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s !important;
     }
 }

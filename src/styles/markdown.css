@@ -5,7 +5,7 @@
 
   body.sticky-navbar & {
     [id] {
-      scroll-margin-top: 5.5rem;
+      scroll-margin-top: var(--navbar-clearance);
     }
   }
 
@@ -186,7 +186,7 @@
   }
 
   th {
-    @apply bg-(--btn-regular-bg) font-semibold text-(--btn-content) border-b border-(--line-color);
+    @apply bg-(--btn-regular-bg) font-semibold text-(--deep-text) border-b border-(--line-color);
   }
 
   td {
@@ -215,4 +215,3 @@ body.wallpaper-transparent .custom-md {
     background-color: color-mix(in oklch, var(--btn-plain-bg-active) 68%, transparent);
   }
 }
-

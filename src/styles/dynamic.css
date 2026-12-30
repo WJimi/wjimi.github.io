@@ -175,7 +175,7 @@ dynamic-feed {
 	max-width: 100%;
 	overflow: visible;
 	padding: 1.125rem;
-	scroll-margin-top: 5.5rem;
+	scroll-margin-top: var(--navbar-clearance);
 }
 
 .dynamic-entry[hidden] {

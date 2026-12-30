@@ -100,8 +100,8 @@ export const en: Translation = {
 
 	[Key.themeColor]: "Theme Color",
 	[Key.neutralBluePalette]: "Neutral Blue",
-	[Key.sameCategoryPosts]: "Same category",
-	[Key.sameTagPosts]: "Same tags",
+	[Key.sameCategoryPosts]: "In the same category",
+	[Key.sameTagPosts]: "With shared tags",
 
 	[Key.lightMode]: "Light",
 	[Key.darkMode]: "Dark",

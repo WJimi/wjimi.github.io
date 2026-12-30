@@ -4,7 +4,7 @@
  */
 
 :root:has(#post-container) {
-  --docs-header-height: 4.5rem;
+  --docs-header-height: var(--navbar-clearance);
   --docs-bg: oklch(0.985 0 0);
   --docs-text: oklch(0.235 0 0);
   --docs-muted: oklch(0.5 0 0);
@@ -12,6 +12,7 @@
   --docs-line: oklch(0.905 0 0);
   --docs-line-strong: color-mix(in oklab, var(--docs-text) 12%, transparent);
   --docs-hover: color-mix(in oklab, var(--docs-text) 5%, transparent);
+  --docs-active: oklch(0.94 0 0);
   --docs-accent: var(--primary);
   --docs-left-width: 16rem;
   --docs-right-width: 16rem;
@@ -28,6 +29,7 @@
   --docs-line: oklch(0.27 0 0);
   --docs-line-strong: color-mix(in oklab, white 12%, transparent);
   --docs-hover: color-mix(in oklab, white 6%, transparent);
+  --docs-active: oklch(0.24 0 0);
 }
 
 html {
@@ -88,7 +90,7 @@ html.article-view-transition.is-animating.is-leaving .transition-leaving {
   transform: translateY(-0.5rem);
 }
 
-/* 顶栏位置与尺寸完全沿用首页；主内容与首页共用同一个 5.5rem 起始位置。 */
+/* 顶栏位置与尺寸完全沿用首页；主内容与首页共用同一个内容起点。 */
 body:has(#post-container) #content-shell {
   z-index: 30;
 }
@@ -166,6 +168,7 @@ body:has(#post-container) .expressive-code .frame .header {
 }
 
 body:has(#post-container) .expressive-code .frame pre {
+  border-top: var(--ec-brdWd, 1px) solid var(--ec-brdCol, currentColor) !important;
   border-radius: var(--ec-brdRad, 0.75rem) !important;
 }
 
@@ -180,6 +183,13 @@ body:has(#post-container) #left-sidebar {
   margin: 0 !important;
   padding-right: 1.5rem;
   border-right: 1px solid var(--docs-line);
+}
+
+@media (min-width: 1400px) {
+  body:has(#post-container) #left-sidebar {
+    position: relative;
+    left: -1rem;
+  }
 }
 
 body:has(#post-container) #left-sidebar-sticky {
@@ -256,8 +266,8 @@ body:has(#post-container) .related-item:hover {
 }
 
 body:has(#post-container) .related-item.is-current {
-  background: color-mix(in oklab, var(--primary) 9%, transparent);
-  color: var(--primary);
+  background: var(--docs-active);
+  color: var(--docs-text);
   font-weight: 500;
 }
 

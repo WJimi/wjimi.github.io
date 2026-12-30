@@ -99,8 +99,8 @@ export const ko: Translation = {
 
 	[Key.themeColor]: "테마 색상",
 	[Key.neutralBluePalette]: "뉴트럴 블루",
-	[Key.sameCategoryPosts]: "같은 카테고리",
-	[Key.sameTagPosts]: "같은 태그",
+	[Key.sameCategoryPosts]: "같은 카테고리 글",
+	[Key.sameTagPosts]: "공통 태그 포함 글",
 
 	[Key.lightMode]: "라이트",
 	[Key.darkMode]: "다크",

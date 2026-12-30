@@ -97,8 +97,8 @@ export const zh_CN: Translation = {
 
 	[Key.themeColor]: "主题色相",
 	[Key.neutralBluePalette]: "中性蓝",
-	[Key.sameCategoryPosts]: "同分类文章",
-	[Key.sameTagPosts]: "同标签文章",
+	[Key.sameCategoryPosts]: "属同分类文章",
+	[Key.sameTagPosts]: "含同标签文章",
 
 	[Key.lightMode]: "亮色",
 	[Key.darkMode]: "暗色",

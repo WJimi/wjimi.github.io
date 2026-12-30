@@ -100,8 +100,8 @@ export const ru: Translation = {
 
 	[Key.themeColor]: "Цвет темы",
 	[Key.neutralBluePalette]: "Нейтральный синий",
-	[Key.sameCategoryPosts]: "Та же категория",
-	[Key.sameTagPosts]: "Те же теги",
+	[Key.sameCategoryPosts]: "Из той же категории",
+	[Key.sameTagPosts]: "С общими тегами",
 
 	[Key.lightMode]: "Светлая",
 	[Key.darkMode]: "Тёмная",

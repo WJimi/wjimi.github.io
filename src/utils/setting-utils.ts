@@ -30,13 +30,13 @@ declare global {
 }
 
 export function getDefaultHue(): number {
-	const fallback = "250";
-	// 检查是否在浏览器环境中
+	const configuredHue = siteConfig.themeColor.hue;
 	if (typeof document === "undefined") {
-		return Number.parseInt(fallback, 10);
+		return configuredHue;
 	}
 	const configCarrier = document.getElementById("config-carrier");
-	return Number.parseInt(configCarrier?.dataset.hue || fallback, 10);
+	const carrierHue = Number.parseInt(configCarrier?.dataset.hue ?? "", 10);
+	return Number.isFinite(carrierHue) ? carrierHue : configuredHue;
 }
 
 export function getDefaultTheme(): LIGHT_DARK_MODE {
@@ -69,7 +69,16 @@ export function getHue(): number {
 		return getDefaultHue();
 	}
 	const stored = localStorage.getItem("hue");
-	return stored ? Number.parseInt(stored, 10) : getDefaultHue();
+	if (stored !== null) {
+		const parsed = Number.parseInt(stored, 10);
+		if (
+			Number.isFinite(parsed) &&
+			(parsed === NEUTRAL_BLUE_PRESET_HUE || (parsed >= 0 && parsed <= 360))
+		) {
+			return parsed;
+		}
+	}
+	return getDefaultHue();
 }
 
 export function setHue(hue: number): void {
@@ -716,7 +725,11 @@ function adjustMainContentPosition(
 			if (!isHome) {
 				mainContent.classList.add("mobile-main-no-banner");
 				if (window.innerWidth < 1024) {
-					mainContent.style.setProperty("top", "5.5rem", "important");
+					mainContent.style.setProperty(
+						"top",
+						"var(--navbar-clearance)",
+						"important",
+					);
 				} else {
 					mainContent.style.setProperty("top", bannerTargetTop, "important");
 				}
@@ -741,7 +754,11 @@ function adjustMainContentPosition(
 				// 移动端非首页：壁纸已隐藏，主内容从导航栏下方开始
 				mainContent.classList.add("mobile-main-no-banner");
 				mainContent.classList.add("no-banner-layout");
-				mainContent.style.setProperty("top", "5.5rem", "important");
+				mainContent.style.setProperty(
+					"top",
+					"var(--navbar-clearance)",
+					"important",
+				);
 				mainContent.style.setProperty("margin-top", "0", "important");
 				mainContent.style.position = "";
 				mainContent.style.minHeight = "";
@@ -787,7 +804,11 @@ function adjustMainContentPosition(
 		case "overlay":
 			// Overlay模式：使用紧凑布局，主内容从导航栏下方开始
 			mainContent.classList.add("no-banner-layout");
-			mainContent.style.setProperty("top", "5.5rem", "important");
+			mainContent.style.setProperty(
+				"top",
+				"var(--navbar-clearance)",
+				"important",
+			);
 			mainContent.style.setProperty("margin-top", "0", "important");
 			mainContent.style.position = "";
 			mainContent.style.minHeight = "";
@@ -796,14 +817,22 @@ function adjustMainContentPosition(
 		case "none":
 			// 无壁纸模式：主内容从导航栏下方开始
 			mainContent.classList.add("no-banner-layout");
-			mainContent.style.setProperty("top", "5.5rem", "important");
+			mainContent.style.setProperty(
+				"top",
+				"var(--navbar-clearance)",
+				"important",
+			);
 			mainContent.style.setProperty("margin-top", "0", "important");
 			mainContent.style.position = "";
 			mainContent.style.minHeight = "";
 			mainContent.style.transition = "";
 			break;
 		default:
-			mainContent.style.setProperty("top", "5.5rem", "important");
+			mainContent.style.setProperty(
+				"top",
+				"var(--navbar-clearance)",
+				"important",
+			);
 			mainContent.style.position = "";
 			mainContent.style.minHeight = "";
 			mainContent.style.transition = "";
