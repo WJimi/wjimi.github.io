@@ -31,11 +31,13 @@ type TocPathEntry = {
 
 type TocPathGeometry = {
 	entries: TocPathEntry[];
-	/** CSS clip-path uses the SVG path's bounding box, so y values need this origin offset. */
-	clipOffsetY: number;
 };
 
-const ACTIVE_VIEWPORT_BOTTOM_MARGIN = 50;
+type ActiveTrackRange = {
+	start: number;
+	end: number;
+	isUp: boolean;
+};
 
 export class TOCManager {
 	private tocItems: HTMLElement[] = [];
@@ -45,23 +47,19 @@ export class TOCManager {
 	private scrollOffset: number;
 
 	private activePath: SVGPathElement | null = null;
+	private activeLayer: HTMLElement | null = null;
 	private activeDot: HTMLElement | null = null;
 	private pathGeometry: TocPathGeometry | null = null;
 
 	private resizeObserver: ResizeObserver | null = null;
+	private anchorObserver: IntersectionObserver | null = null;
 	private geometryFrame: number | null = null;
-	private scrollFrame: number | null = null;
 	private disposed = false;
-	private lastScrollY: number | null = null;
-	private scrollingUp = false;
-
-	private readonly onScroll = (): void => {
-		if (this.disposed || this.scrollFrame !== null) return;
-		this.scrollFrame = window.requestAnimationFrame(() => {
-			this.scrollFrame = null;
-			this.updateActiveState();
-		});
-	};
+	private activeFlags: boolean[] = [];
+	private fallbackFlags: boolean[] = [];
+	private activeTimestamps: number[] = [];
+	private lastAutoScrolledIndex = -1;
+	private lastTrackRange: ActiveTrackRange | null = null;
 
 	private readonly onResize = (): void => {
 		this.scheduleGeometry();
@@ -153,47 +151,160 @@ export class TOCManager {
 			tocContent.querySelectorAll<HTMLElement>("a.toc-item"),
 		);
 		this.activePath = null;
+		this.activeLayer = null;
 		this.activeDot = null;
 		this.pathGeometry = null;
+		this.lastTrackRange = null;
+		this.lastAutoScrolledIndex = -1;
 	}
 
-	/** 返回当前位于视口阅读区域内的标题 id。 */
-	private getVisibleHeadingIds(): string[] {
-		const headingIds: string[] = [];
-		const bottomLimit = window.innerHeight - ACTIVE_VIEWPORT_BOTTOM_MARGIN;
+	private resetAnchorState(): void {
+		this.anchorObserver?.disconnect();
+		this.anchorObserver = null;
+		this.activeFlags = this.tocItems.map(() => false);
+		this.fallbackFlags = this.tocItems.map(() => false);
+		this.activeTimestamps = this.tocItems.map(() => 0);
+		this.lastTrackRange = null;
+		this.lastAutoScrolledIndex = -1;
+	}
 
-		for (const heading of this.getAllHeadings()) {
-			if (!heading.id) continue;
-			const rect = heading.getBoundingClientRect();
-			if (rect.top < bottomLimit && rect.bottom > 0) {
-				headingIds.push(heading.id);
+	/**
+	 * 参考站用 90% 可见阈值的 IntersectionObserver 维护标题状态，
+	 * 不会在每个滚动帧重算并重新触发过渡。
+	 */
+	private setupAnchorObserver(): void {
+		this.resetAnchorState();
+		if (
+			this.tocItems.length === 0 ||
+			typeof IntersectionObserver === "undefined"
+		) {
+			return;
+		}
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				this.handleIntersection(entries);
+			},
+			{ threshold: 0.9 },
+		);
+
+		for (const item of this.tocItems) {
+			const headingId = item.dataset.headingId;
+			if (!headingId) continue;
+			const heading = document.getElementById(headingId);
+			if (heading) observer.observe(heading);
+		}
+
+		this.anchorObserver = observer;
+	}
+
+	private handleIntersection(entries: IntersectionObserverEntry[]): void {
+		if (this.disposed || entries.length === 0) return;
+
+		const callbackState = new Map<string, boolean>();
+		for (const entry of entries) {
+			if (entry.target.id) {
+				callbackState.set(entry.target.id, entry.isIntersecting);
 			}
 		}
 
-		return headingIds;
-	}
+		const now = performance.now();
+		const nextActive: boolean[] = [];
+		const nextFallback: boolean[] = [];
+		const nextTimestamps: number[] = [];
+		let hasActive = false;
+		let changed = false;
 
-	/** 没有标题落在阅读区域内时，选择离视口顶部最近的一个，确保指示器不会丢失。 */
-	private getNearestHeadingId(): string | null {
-		let nearestId: string | null = null;
-		let nearestDistance = Number.POSITIVE_INFINITY;
+		for (let i = 0; i < this.tocItems.length; i++) {
+			const headingId = this.tocItems[i].dataset.headingId || "";
+			const previousActive = this.activeFlags[i] ?? false;
+			const previousFallback = this.fallbackFlags[i] ?? false;
+			const isActive = callbackState.has(headingId)
+				? Boolean(callbackState.get(headingId))
+				: previousActive && !previousFallback;
+			let fallback = previousFallback;
+			let timestamp = this.activeTimestamps[i] ?? 0;
 
-		for (const heading of this.getAllHeadings()) {
-			if (!heading.id) continue;
-			const rect = heading.getBoundingClientRect();
-			const distance = Math.abs(rect.top);
-			if (distance < nearestDistance) {
-				nearestDistance = distance;
-				nearestId = heading.id;
+			if (isActive !== previousActive) {
+				changed = true;
+				fallback = false;
+				timestamp = now;
+			}
+			if (!isActive) fallback = false;
+
+			nextActive.push(isActive);
+			nextFallback.push(fallback);
+			nextTimestamps.push(timestamp);
+			if (isActive) hasActive = true;
+		}
+
+		// 没有标题处于激活态时，把离视口顶部最近的目录标题作为兜底项。
+		if (!hasActive) {
+			const rootTop = entries[0]?.rootBounds?.top;
+			if (rootTop !== undefined) {
+				let nearestIndex = -1;
+				let nearestDistance = Number.POSITIVE_INFINITY;
+				for (let i = 0; i < this.tocItems.length; i++) {
+					const headingId = this.tocItems[i].dataset.headingId;
+					if (!headingId) continue;
+					const heading = document.getElementById(headingId);
+					if (!heading) continue;
+					const distance = Math.abs(
+						rootTop - heading.getBoundingClientRect().top,
+					);
+					if (distance < nearestDistance) {
+						nearestDistance = distance;
+						nearestIndex = i;
+					}
+				}
+				if (nearestIndex !== -1) {
+					if (!nextActive[nearestIndex]) changed = true;
+					nextActive[nearestIndex] = true;
+					nextFallback[nearestIndex] = true;
+					nextTimestamps[nearestIndex] = now;
+					hasActive = true;
+				}
 			}
 		}
 
-		return nearestId;
+		if (
+			nextFallback.some((value, index) => value !== this.fallbackFlags[index])
+		) {
+			changed = true;
+		}
+
+		this.activeFlags = nextActive;
+		this.fallbackFlags = nextFallback;
+		this.activeTimestamps = nextTimestamps;
+
+		let activeAnchorIndex = -1;
+		let latestTimestamp = -1;
+		for (let i = 0; i < nextActive.length; i++) {
+			if (nextActive[i] && nextTimestamps[i] > latestTimestamp) {
+				latestTimestamp = nextTimestamps[i];
+				activeAnchorIndex = i;
+			}
+		}
+		if (activeAnchorIndex === -1) {
+			activeAnchorIndex = nextActive.findIndex(Boolean);
+		}
+
+		if (changed) this.updateActiveState();
+
+		if (
+			activeAnchorIndex !== -1 &&
+			activeAnchorIndex !== this.lastAutoScrolledIndex
+		) {
+			this.lastAutoScrolledIndex = activeAnchorIndex;
+			const activeItem = this.tocItems[activeAnchorIndex];
+			if (activeItem) this.scrollToActiveItem(activeItem);
+		}
 	}
 
 	private ensurePathLayer(tocContent: HTMLElement): {
 		layer: HTMLElement;
-		svg: SVGSVGElement;
+		baseSvg: SVGSVGElement;
+		activeSvg: SVGSVGElement;
 		basePath: SVGPathElement;
 		activePath: SVGPathElement;
 		dot: HTMLElement;
@@ -207,8 +318,10 @@ export class TOCManager {
 			layer.className = "toc-path-layer";
 			layer.setAttribute("aria-hidden", "true");
 			layer.innerHTML = [
-				'<svg class="toc-path-svg" aria-hidden="true" focusable="false">',
+				'<svg class="toc-path-svg toc-path-base-svg" aria-hidden="true" focusable="false">',
 				'<path class="toc-path-base"></path>',
+				"</svg>",
+				'<svg class="toc-path-svg toc-path-active-svg" aria-hidden="true" focusable="false">',
 				'<path class="toc-path-active"></path>',
 				"</svg>",
 				'<span class="toc-path-dot"></span>',
@@ -216,15 +329,18 @@ export class TOCManager {
 			tocContent.prepend(layer);
 		}
 
-		const svg = layer.querySelector<SVGSVGElement>(".toc-path-svg");
+		const baseSvg = layer.querySelector<SVGSVGElement>(".toc-path-base-svg");
+		const activeSvg = layer.querySelector<SVGSVGElement>(
+			".toc-path-active-svg",
+		);
 		const basePath = layer.querySelector<SVGPathElement>(".toc-path-base");
 		const activePath = layer.querySelector<SVGPathElement>(".toc-path-active");
 		const dot = layer.querySelector<HTMLElement>(".toc-path-dot");
-		if (!svg || !basePath || !activePath || !dot) {
+		if (!baseSvg || !activeSvg || !basePath || !activePath || !dot) {
 			throw new Error("TOC path layer is incomplete");
 		}
 
-		return { layer, svg, basePath, activePath, dot };
+		return { layer, baseSvg, activeSvg, basePath, activePath, dot };
 	}
 
 	/**
@@ -277,50 +393,53 @@ export class TOCManager {
 
 		if (width <= 0 || height <= 0) return;
 
-		const { layer, svg, basePath, activePath, dot } =
+		const { layer, baseSvg, activeSvg, basePath, activePath, dot } =
 			this.ensurePathLayer(tocContent);
 
 		layer.style.display = "block";
 		layer.style.width = `${width}px`;
 		layer.style.height = `${height}px`;
-		svg.setAttribute("width", String(width));
-		svg.setAttribute("height", String(height));
-		svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+		for (const svg of [baseSvg, activeSvg]) {
+			svg.setAttribute("width", String(width));
+			svg.setAttribute("height", String(height));
+			svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+		}
 		basePath.setAttribute("d", pathData);
 		activePath.setAttribute("d", pathData);
 		dot.style.setProperty("offset-path", `path("${pathData}")`);
 
-		// 精确测量每项目录文本在整条路径上的起止位置，供圆点无抖动定位。
+		// 与参考站一致：用路径实测长度把目录项映射到轨道坐标。
 		const totalLength = basePath.getTotalLength();
-		const lengthAtY = (targetY: number, fromLength: number): number => {
-			let length = Math.min(fromLength, totalLength);
-			const step = 0.5;
-			while (
-				length < totalLength &&
-				basePath.getPointAtLength(length).y < targetY
-			) {
-				length = Math.min(totalLength, length + step);
-			}
-			return length;
-		};
-
 		const entries: TocPathEntry[] = [];
-		let cursor = 0;
-		for (const position of positions) {
-			cursor = lengthAtY(position.top, cursor);
+		for (let i = 0; i < positions.length; i++) {
+			const position = positions[i];
+			let cursor =
+				i === 0
+					? 0
+					: entries[i - 1].endLength + (position.top - positions[i - 1].bottom);
+			cursor = Math.min(cursor, totalLength);
+			while (
+				cursor < totalLength &&
+				basePath.getPointAtLength(cursor).y < position.top
+			) {
+				cursor += 0.5;
+			}
+			cursor = Math.min(cursor, totalLength);
 			const startLength = cursor;
-			cursor = lengthAtY(position.bottom, cursor);
 			entries.push({
 				...position,
 				startLength,
-				endLength: cursor,
+				endLength: Math.min(
+					totalLength,
+					startLength + (position.bottom - position.top),
+				),
 			});
 		}
 
-		const clipOffsetY = basePath.getBBox().y;
+		this.activeLayer = layer;
 		this.activePath = activePath;
 		this.activeDot = dot;
-		this.pathGeometry = { entries, clipOffsetY };
+		this.pathGeometry = { entries };
 	}
 
 	private getItemDepthLevel(item: HTMLElement): number {
@@ -364,52 +483,60 @@ export class TOCManager {
 
 		if (!this.pathGeometry) this.rebuildPath();
 
-		const visibleIds = new Set(this.getVisibleHeadingIds());
-		if (visibleIds.size === 0) {
-			const nearestId = this.getNearestHeadingId();
-			if (nearestId) visibleIds.add(nearestId);
-		}
-
-		const activeIndices: number[] = [];
 		this.tocItems.forEach((item, index) => {
-			const isActive = visibleIds.has(item.dataset.headingId || "");
-			item.classList.toggle("visible", isActive);
-			if (isActive) activeIndices.push(index);
+			item.classList.toggle("visible", Boolean(this.activeFlags[index]));
 		});
 
-		if (!this.pathGeometry || !this.activePath || !this.activeDot) return;
-		if (activeIndices.length === 0) {
-			this.activeDot.style.setProperty("--opacity", "0");
+		if (
+			!this.pathGeometry ||
+			!this.activePath ||
+			!this.activeDot ||
+			!this.activeLayer
+		) {
 			return;
 		}
 
 		const entries = this.pathGeometry.entries;
-		const firstIndex = activeIndices[0];
-		const lastIndex = activeIndices[activeIndices.length - 1];
+		let firstIndex = -1;
+		let lastIndex = -1;
+		for (let i = 0; i < this.activeFlags.length; i++) {
+			if (!this.activeFlags[i]) continue;
+			if (firstIndex === -1) firstIndex = i;
+			lastIndex = i;
+		}
+		if (firstIndex === -1 || lastIndex === -1) {
+			this.activeLayer.style.setProperty("--opacity", "0");
+			return;
+		}
+
 		const firstEntry = entries[firstIndex];
 		const lastEntry = entries[lastIndex];
 		if (!firstEntry || !lastEntry) return;
 
-		const clipTop = firstEntry.top - this.pathGeometry.clipOffsetY;
-		const clipBottom = lastEntry.bottom - this.pathGeometry.clipOffsetY;
-		this.activePath.style.clipPath = `polygon(0px ${clipTop}px, 100% ${clipTop}px, 100% ${clipBottom}px, 0px ${clipBottom}px)`;
-
-		const currentScrollY = window.scrollY;
-		if (this.lastScrollY !== null) {
-			if (currentScrollY < this.lastScrollY - 0.5) this.scrollingUp = true;
-			else if (currentScrollY > this.lastScrollY + 0.5)
-				this.scrollingUp = false;
+		// 复刻 Fumadocs：只有激活范围变化时才重新判断方向；同一范围内
+		// 的微小往返滚动保持圆点当前所在一端，避免来回翻转。
+		let isUp = false;
+		const previousRange = this.lastTrackRange;
+		if (previousRange) {
+			isUp =
+				previousRange.start > firstIndex ||
+				previousRange.end > lastIndex ||
+				(previousRange.start === firstIndex &&
+					previousRange.end === lastIndex &&
+					previousRange.isUp);
 		}
-		this.lastScrollY = currentScrollY;
+		this.lastTrackRange = { start: firstIndex, end: lastIndex, isUp };
 
-		const distance = this.scrollingUp
-			? firstEntry.startLength
-			: lastEntry.endLength;
-		this.activeDot.style.setProperty("--offset-distance", `${distance}px`);
-		this.activeDot.style.setProperty("--opacity", "1");
+		const distance = isUp ? firstEntry.startLength : lastEntry.endLength;
 
-		const activeItem = this.tocItems[this.scrollingUp ? firstIndex : lastIndex];
-		if (activeItem) this.scrollToActiveItem(activeItem);
+		// 所有动画输入写在同一个父层上，clip-path 与圆点共享同一次状态更新。
+		this.activeLayer.style.setProperty("--track-top", `${firstEntry.top}px`);
+		this.activeLayer.style.setProperty(
+			"--track-bottom",
+			`${lastEntry.bottom}px`,
+		);
+		this.activeLayer.style.setProperty("--offset-distance", `${distance}px`);
+		this.activeLayer.style.setProperty("--opacity", "1");
 	}
 
 	public handleClick(event: Event): void {
@@ -436,8 +563,8 @@ export class TOCManager {
 	}
 
 	private setupListeners(): void {
-		window.addEventListener("scroll", this.onScroll, { passive: true });
 		window.addEventListener("resize", this.onResize);
+		this.setupAnchorObserver();
 
 		const tocContent = document.getElementById(this.contentId);
 		if (tocContent && typeof ResizeObserver !== "undefined") {
@@ -453,16 +580,15 @@ export class TOCManager {
 
 	public cleanup(): void {
 		this.disposed = true;
-		window.removeEventListener("scroll", this.onScroll);
 		window.removeEventListener("resize", this.onResize);
 		this.resizeObserver?.disconnect();
 		this.resizeObserver = null;
+		this.anchorObserver?.disconnect();
+		this.anchorObserver = null;
 		if (this.scrollTimeout) clearTimeout(this.scrollTimeout);
 		this.scrollTimeout = null;
 		if (this.geometryFrame !== null) cancelAnimationFrame(this.geometryFrame);
 		this.geometryFrame = null;
-		if (this.scrollFrame !== null) cancelAnimationFrame(this.scrollFrame);
-		this.scrollFrame = null;
 	}
 
 	public render(): void {

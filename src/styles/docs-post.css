@@ -125,8 +125,17 @@ body:has(#post-container) #main-grid {
   body:has(#post-container) #main-grid {
     grid-template-columns:
       var(--docs-left-width)
-      minmax(0, var(--docs-content-width))
+      minmax(0, 1fr)
       var(--docs-right-width);
+    justify-content: stretch;
+    /* 保持左栏现有起点，把剩余宽度全部留给正文和右侧目录。 */
+    padding-left: max(0px, calc((100% - 1344px) / 2)) !important;
+  }
+}
+
+@media (min-width: 1400px) {
+  body:has(#post-container) #content-shell > div.relative {
+    width: min(1488px, calc(100% - 2rem));
   }
 }
 
@@ -431,9 +440,22 @@ body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-base {
   stroke: var(--docs-line-strong);
 }
 
+/*
+ * Fumadocs 的裁切和圆点共享父层上的 --track-top / --track-bottom /
+ * --offset-distance，clip-path 作用在外层 SVG 上，由同一条 150ms 缓动收敛。
+ */
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-active-svg {
+  clip-path: polygon(
+    0 var(--track-top, 0px),
+    100% var(--track-top, 0px),
+    100% var(--track-bottom, 0px),
+    0 var(--track-bottom, 0px)
+  );
+  transition: clip-path 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-active {
   stroke: var(--docs-accent);
-  transition: clip-path 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-dot {
