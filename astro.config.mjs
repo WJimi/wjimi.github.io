@@ -57,6 +57,12 @@ if (process.env.NODE_ENV === "development") {
 	setMaxListeners(20);
 }
 
+const viteCacheDir =
+	process.env.FIREFLY_VITE_CACHE_DIR ||
+	(process.env.NODE_ENV === "production"
+		? "node_modules/.vite-build"
+		: "node_modules/.vite-dev");
+
 const adapter = process.env.CF_WORKERS
 	? cloudflare({
 			prerenderEnvironment: "node",
@@ -333,6 +339,23 @@ export default defineConfig({
 	},
 	vite: {
 		plugins: [tailwindcss()],
+		// dev 与 build 使用同一 node_modules/.vite 时，构建会改写依赖预构建缓存，
+		// 让正在运行的 dev server 在下一页请求时被迫重新优化并刷新模块。
+		// 分开缓存目录，避免两种命令互相失效。
+		cacheDir: viteCacheDir,
+		optimizeDeps: {
+			// Astro 的 Swup 集成在页面加载完成后才动态 import 这些入口。
+			// 提前声明，Vite 在启动阶段就完成预构建，避免首屏后才触发依赖优化。
+			include: [
+				"@swup/astro/client/Swup",
+				"@swup/astro/client/SwupA11yPlugin",
+				"@swup/astro/client/SwupHeadPlugin",
+				"@swup/astro/client/SwupPreloadPlugin",
+				"@swup/astro/client/SwupScriptsPlugin",
+				"@swup/astro/idle",
+				"@swup/astro/serialise",
+			],
+		},
 		server: {
 			watch: {
 				ignored: ["**/package/**", "**/Firefly-docs/**"],
