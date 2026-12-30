@@ -4,7 +4,7 @@ published: 1970-01-02
 description: 展示 Firefly 主题对 KaTeX 数学公式的支持，包括行内公式、块级公式和复杂数学符号。
 tags:
   - "Firefly"
-  - "KaTeX"
+  - "Markdown"
   - "示例"
 category: "博客维护"
 image: api

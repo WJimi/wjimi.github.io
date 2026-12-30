@@ -5,7 +5,6 @@ updated: 2026-10-23
 description: 把真实目标拆成问题、做出的一条链路：它解决什么、弄明白了哪些机制、走过哪些弯路、还没解决什么
 tags:
   - "CS2"
-  - "RPA"
   - "项目记录"
 category: "游戏与兴趣"
 slug: knowledge-base/03_projects/automation/tradeup-material-sourcing

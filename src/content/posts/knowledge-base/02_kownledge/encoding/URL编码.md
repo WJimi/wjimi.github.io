@@ -4,8 +4,8 @@ updated: 2026-10-24
 published: 2026-05-14
 description: 编码
 tags:
-  - "URL"
-  - "字符编码"
+  - "Web安全"
+  - "速查"
 category: "计算机基础"
 slug: knowledge-base/02_kownledge/encoding/url
 draft: false

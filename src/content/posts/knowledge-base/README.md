@@ -3,7 +3,7 @@ title: README
 published: 2026-09-23
 description: 操作手册：一分钟上手、真实目录、好问题标准、笔记模板、收件箱规则、AI 边界
 tags:
-  - README
+  - "知识管理"
 category: KB
 slug: knowledge-base/readme
 draft: true

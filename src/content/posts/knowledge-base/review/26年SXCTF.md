@@ -6,7 +6,6 @@ tags:
   - "CTF"
   - "WP"
   - "Web安全"
-  - "Misc"
 category: "网络安全"
 slug: knowledge-base/review/sxctf-wp
 draft: false

@@ -4,8 +4,8 @@ updated: 2026-12-30
 published: 2026-09-27
 description: 规则怪谈，设计师你是否用心良苦
 tags:
-  - 手机号
-  - 通信
+  - "Web安全"
+  - "速查"
 category: 计算机基础
 slug: knowledge-base/02_kownledge/cn-mobile-number-segments
 draft: false

@@ -3,9 +3,8 @@ title: "Tavily 还能用吗，怎么接成 MCP"
 published: 2026-10-09
 description: "一个闲置的搜索 API key 是否还有价值，以及 Tavily MCP 怎么接进 Codex"
 tags:
-  - "Tavily"
-  - "MCP"
-  - "工具探索"
+  - "AI"
+  - "工具"
 category: "软件工程"
 slug: "knowledge-base/04_explore/tavily-and-its-mcp"
 draft: false

@@ -3,9 +3,8 @@ title: docker
 published: 2026-11-05
 description: 镜像容器隔离环境，工具程序安全性
 tags:
-  - Docker
-  - 容器
-  - 端口映射
+  - "CLI"
+  - "工具"
 category: 软件工程
 slug: knowledge-base/02_kownledge/tools/docker
 draft: false

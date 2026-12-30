@@ -5,8 +5,7 @@ description: 在 Firefly 文章中使用 Obsidian 风格的 Wiki Link 内部链�
 image: ""
 tags:
   - "Firefly"
-  - "Obsidian"
-  - "Wiki Link"
+  - "Markdown"
   - "示例"
 category: "博客维护"
 slug: guide/firefly-wiki-link

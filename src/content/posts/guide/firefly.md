@@ -6,7 +6,6 @@ description: Firefly 是一款基于 Astro 框架和 Fuwari 模板开发的清�
 tags:
   - "Firefly"
   - "Astro"
-  - "模板"
 category: "博客维护"
 image: ../../images/guide/firefly/01-cover-firefly-character.avif
 slug: guide/firefly

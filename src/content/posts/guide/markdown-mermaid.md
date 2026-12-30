@@ -5,7 +5,7 @@ pinned: false
 description: 一个包含 Mermaid 的 Markdown 博客文章简单示例。
 tags:
   - "Firefly"
-  - "Mermaid"
+  - "Markdown"
   - "示例"
 category: "博客维护"
 slug: markdown-mermaid

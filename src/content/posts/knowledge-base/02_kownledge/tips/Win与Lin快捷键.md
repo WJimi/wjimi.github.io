@@ -4,9 +4,9 @@ updated: 2026-12-30
 published: 2026-10-06
 description: CMD / PowerShell / Bash 快捷键对照
 tags:
-  - CLI
-  - Windows
-  - Linux
+  - "CLI"
+  - "Windows"
+  - "速查"
 category: 软件工程
 slug: knowledge-base/02_kownledge/tips/winlin-cli-shortcuts
 draft: false

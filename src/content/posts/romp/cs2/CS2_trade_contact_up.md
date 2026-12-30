@@ -4,8 +4,6 @@ published: 2026-09-07
 description: 有利可图的汰换合同
 tags:
   - "CS2"
-  - "汰换"
-  - "游戏机制"
 category: "游戏与兴趣"
 slug: romp/cs2/cs2-trade-contact-up
 draft: false

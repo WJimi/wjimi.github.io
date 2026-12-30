@@ -4,9 +4,8 @@ updated: 2026-11-07
 published: 2026-11-07
 description: 代替还是替代
 tags:
-  - "Codex"
+  - "AI"
   - "CLI"
-  - "会话管理"
 category: "软件工程"
 slug: knowledge-base/02_kownledge/AIgent
 draft: false

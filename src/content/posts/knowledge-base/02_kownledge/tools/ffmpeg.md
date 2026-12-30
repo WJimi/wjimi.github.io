@@ -3,7 +3,8 @@ title: ffmpeg
 published: 2026-12-30T10:46:00
 description: 视频文件压缩转码好帮手
 tags:
-  - CLI
+  - "CLI"
+  - "工具"
 category: 软件工程
 slug: knowledge-base/02_kownledge/tools/ffmpeg
 draft: false

@@ -5,7 +5,7 @@ description: "复盘不是重写 WP：怎么产出决策日志、可复现资产
 tags:
   - "CTF"
   - "复盘"
-  - "方法论"
+  - "学习方法"
 category: "网络安全"
 slug: "knowledge-base/review/ctf-review-methodology"
 draft: false

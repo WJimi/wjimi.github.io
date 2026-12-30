@@ -5,7 +5,6 @@ description: 深入了解 Firefly 的布局系统，包括侧边栏布局（左�
 image: ../../images/guide/firefly-layout-system/01-cover-firefly-character.avif
 tags:
   - "Firefly"
-  - "布局"
   - "教程"
 category: "博客维护"
 slug: guide/firefly-layout-system

@@ -4,7 +4,6 @@ published: 1970-01-01
 description: "草稿状态的文章示例：draft: true 的文章不会出现在线上站点"
 tags:
   - "Markdown"
-  - "博客"
   - "示例"
 category: "博客维护"
 draft: true

@@ -4,7 +4,8 @@ published: 2026-12-08
 updated: 2026-12-08
 description: 按安全工具研发、跨端自动化与移动端 AppSec 整理 GitHub Stars，兼顾网络连接、开发效率与科研案例
 tags:
-  - GitHub
+  - "开源"
+  - "工具"
 category: 软件工程
 slug: knowledge-base/00_inbox/github-star-lists
 draft: false

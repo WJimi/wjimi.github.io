@@ -4,7 +4,8 @@ published: 2026-12-03
 updated: 2026-12-03
 description: 四个选项对应四种水平
 tags:
-  - 学习规划
+  - "工具"
+  - "学习规划"
 category: 计算机基础
 slug: knowledge-base/00_inbox/pylance-options
 draft: false

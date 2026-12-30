@@ -5,7 +5,6 @@ pinned: false
 description: 一个简明的 Markdown 博客示例。
 tags:
   - "Markdown"
-  - "语法"
   - "教程"
 category: "博客维护"
 licenseName: 未授权

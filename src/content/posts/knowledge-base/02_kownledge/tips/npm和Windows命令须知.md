@@ -3,9 +3,8 @@ title: 命令须知
 published: 2026-11-05
 description: 命令即是掌控
 tags:
-  - npm
-  - CLI
-  - Windows
+  - "CLI"
+  - "Windows"
 category: 软件工程
 slug: knowledge-base/02_kownledge/tips/cli-know
 draft: false

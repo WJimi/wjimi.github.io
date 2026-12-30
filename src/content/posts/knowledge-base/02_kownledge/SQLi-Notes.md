@@ -5,7 +5,6 @@ published: 2026-09-05
 description: 全面介绍 SQL 注入技术，包括盲注、报错注入以及提取数据库信息的方法。(待更新)
 tags:
   - "SQL注入"
-  - "MySQL"
   - "速查"
 category: "网络安全"
 slug: knowledge-base/02_kownledge/sqli-notes
