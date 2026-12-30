@@ -51,6 +51,7 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
 	postCategory?: string;
+	postTags?: string[];
 	headings?: MarkdownHeading[];
 	encrypted?: boolean;
 	bannerPostMeta?: {
@@ -73,10 +74,19 @@ const {
 	setOGTypeArticle,
 	postSlug,
 	postCategory,
+	postTags,
 	headings = [],
 	encrypted = false,
 	bannerPostMeta,
 } = Astro.props;
+
+const postContext = postSlug
+	? {
+			id: postSlug,
+			category: postCategory ?? null,
+			tags: postTags ?? [],
+		}
+	: undefined;
 
 // 检查背景壁纸模式和是否允许切换
 const isBannerMode = backgroundWallpaper.mode === "banner";
@@ -1073,7 +1083,7 @@ const hasMultipleImages =
 )}
 
 <!-- Main content -->
-<div class={`absolute w-full z-30 pointer-events-none ${mobileNonHomeBannerClass ? 'mobile-main-no-banner' : ''} ${!(isBannerMode && isBackgroundEnabled) ? 'no-banner-layout' : ''}`} style={isFullscreenMode ? 'top: 0;' : `top: ${finalMainPanelTop}`}>
+<div id="content-shell" class={`absolute w-full z-30 pointer-events-none ${mobileNonHomeBannerClass ? 'mobile-main-no-banner' : ''} ${!(isBannerMode && isBackgroundEnabled) ? 'no-banner-layout' : ''}`} style={isFullscreenMode ? 'top: 0;' : `top: ${finalMainPanelTop}`}>
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative w-full xl:w-[92vw] max-w-(--page-width) mx-auto pointer-events-auto">
         <div id="main-grid"
@@ -1087,32 +1097,37 @@ const hasMultipleImages =
 
             {/* 渲染左侧边栏 - 根据position和tabletSidebar配置显示 */}
             {/*
-                如果全局配置为双侧栏(position: both)或仅左侧栏(position: left)，则使用静态容器(不被swup替换)，避免闪烁。
-                如果全局配置为仅右侧栏(position: right)，则使用动态容器(被swup替换)，以便在文章页显示左侧栏。
+                左侧栏随页面切换：文章页需要按当前文章的分类与标签显示相关内容，
+                非文章页恢复全站分类/标签，因此统一放入 swup 容器更新。
                 注意：为了满足swup要求所有containers必须存在，我们在所有模式下都必须渲染 #left-sidebar-dynamic。
             */}
             {sidebarLayoutConfig.position !== "right" ? (
                 <>
                     {sidebarLayoutConfig.enable ? (
                         <div id="left-sidebar-wrapper" class="contents" data-hide-sidebar-on-post={hideSidebarOnPostPage ? "true" : "false"} style="contain: layout style paint;">
-                            {effectiveHasLeftComponents && (
-                                <SideBar
-                                    side={effectiveIsBothSidebars ? "left" : undefined}
-                                    class={sidebarClass}
-                                    headings={headings}
-                                    encrypted={encrypted}
-                                />
-                            )}
+                            <div id="left-sidebar-dynamic" class="contents transition-swup-fade">
+                                {effectiveHasLeftComponents && (
+                                    <SideBar
+                                        side={effectiveIsBothSidebars ? "left" : undefined}
+                                        class={sidebarClass}
+                                        headings={headings}
+                                        encrypted={encrypted}
+                                        postContext={postContext}
+                                    />
+                                )}
+                            </div>
                         </div>
                     ) : (
-                        <div id="left-sidebar-wrapper" class="hidden"></div>
+                        <>
+                            <div id="left-sidebar-wrapper" class="hidden"></div>
+                            <div id="left-sidebar-dynamic" class="hidden transition-swup-fade"></div>
+                        </>
                     )}
-                    <div id="left-sidebar-dynamic" class="hidden transition-swup-fade"></div>
                 </>
             ) : (
                 <div id="left-sidebar-dynamic" class="contents transition-swup-fade">
                     {effectiveIsBothSidebars && effectiveHasLeftComponents && (
-						<SideBar side="left" class={sidebarClass} headings={headings} encrypted={encrypted}></SideBar>
+						<SideBar side="left" class={sidebarClass} headings={headings} encrypted={encrypted} postContext={postContext}></SideBar>
                     )}
                 </div>
             )}

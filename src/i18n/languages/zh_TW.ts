@@ -96,6 +96,9 @@ export const zh_TW: Translation = {
 	[Key.noData]: "暫無資料",
 
 	[Key.themeColor]: "主題色相",
+	[Key.neutralBluePalette]: "中性藍",
+	[Key.sameCategoryPosts]: "同分類文章",
+	[Key.sameTagPosts]: "同標籤文章",
 
 	[Key.lightMode]: "亮色",
 	[Key.darkMode]: "暗色",

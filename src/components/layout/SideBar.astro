@@ -2,6 +2,7 @@
 import type { MarkdownHeading } from "astro";
 import Advertisement from "@/components/widget/Advertisement.astro";
 import Announcement from "@/components/widget/Announcement.astro";
+import ArticleRelated from "@/components/widget/ArticleRelated.astro";
 import Calendar from "@/components/widget/Calendar.astro";
 import Categories from "@/components/widget/Categories.astro";
 import Dynamic from "@/components/widget/Dynamic.astro";
@@ -22,6 +23,11 @@ interface Props {
 	headings?: MarkdownHeading[];
 	encrypted?: boolean;
 	side?: "left" | "right" | "bottom";
+	postContext?: {
+		id: string;
+		category?: string | null;
+		tags?: string[];
+	};
 }
 
 // 侧边栏位置常量
@@ -53,6 +59,7 @@ const componentMap = {
 	music: Music,
 	siteInfo: SiteInfo,
 	dynamic: Dynamic,
+	articleRelated: ArticleRelated,
 };
 
 // 获取侧边栏位置
@@ -65,8 +72,48 @@ const getComponents = (): (
 	| WidgetComponentConfig
 	| MobileBottomComponentConfig
 )[] => {
+	const replaceWithRelated =
+		side === SIDEBAR_SIDE.LEFT &&
+		isPostPage &&
+		Boolean(Astro.props.postContext);
+
+	const replaceTaxonomyWidgets = (
+		components: (WidgetComponentConfig | MobileBottomComponentConfig)[],
+	) => {
+		if (!replaceWithRelated) return components;
+
+		const next: (WidgetComponentConfig | MobileBottomComponentConfig)[] = [];
+		let inserted = false;
+		for (const component of components) {
+			if (component.type === "categories" || component.type === "tags") {
+				if (!inserted) {
+					next.push({
+						type: "articleRelated",
+						enable: true,
+						showTitle: false,
+						position: "position" in component ? component.position : "sticky",
+						showOnPostPage: true,
+					});
+					inserted = true;
+				}
+				continue;
+			}
+			next.push(component);
+		}
+		if (!inserted) {
+			next.unshift({
+				type: "articleRelated",
+				enable: true,
+				showTitle: false,
+				position: "sticky",
+				showOnPostPage: true,
+			});
+		}
+		return next;
+	};
+
 	if (side === SIDEBAR_SIDE.LEFT) {
-		return sidebarLayoutConfig.leftComponents;
+		return replaceTaxonomyWidgets(sidebarLayoutConfig.leftComponents);
 	}
 	if (side === SIDEBAR_SIDE.RIGHT) {
 		return sidebarLayoutConfig.rightComponents;
@@ -158,6 +205,14 @@ const getComponentProps = (
 			...baseProps,
 			headings: Astro.props.headings || [],
 			encrypted: Astro.props.encrypted || false,
+		};
+	}
+
+	if (config.type === "articleRelated") {
+		return {
+			class: baseProps.class,
+			style: baseProps.style,
+			...(Astro.props.postContext || {}),
 		};
 	}
 

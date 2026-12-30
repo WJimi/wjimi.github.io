@@ -3,6 +3,8 @@ import {
 	DARK_MODE,
 	DEFAULT_THEME,
 	LIGHT_MODE,
+	NEUTRAL_BLUE_PALETTE,
+	NEUTRAL_BLUE_PRESET_HUE,
 	SYSTEM_MODE,
 	WALLPAPER_BANNER,
 	WALLPAPER_FULLSCREEN,
@@ -85,6 +87,8 @@ export function setHue(hue: number): void {
 		return;
 	}
 	r.style.setProperty("--hue", String(hue));
+	r.dataset.palette =
+		hue === NEUTRAL_BLUE_PRESET_HUE ? NEUTRAL_BLUE_PALETTE : "hue";
 }
 
 export function applyThemeToDocument(theme: LIGHT_DARK_MODE): void {

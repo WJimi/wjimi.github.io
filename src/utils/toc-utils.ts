@@ -1,6 +1,10 @@
 /**
- * TOC (Table of Contents) 工具类
- * 用于 SidebarTOC 和 FloatingTOC 的共享逻辑
+ * TOCManager
+ *
+ * 基于 Fumadocs 目录实现的纯 TypeScript 版本：
+ * - 根据目录项真实位置生成一条连续 SVG 路径
+ * - 当前可见标题范围用 clip-path 在路径上平滑延伸
+ * - 小圆点通过 offset-path / offset-distance 沿路径平滑移动
  */
 
 import I18nKey from "@/i18n/i18nKey";
@@ -13,72 +17,96 @@ import {
 
 export interface TOCConfig {
 	contentId: string;
-	indicatorId: string;
 	maxLevel?: number;
 	scrollOffset?: number;
 }
 
+type TocPathEntry = {
+	top: number;
+	bottom: number;
+	rail: number;
+	startLength: number;
+	endLength: number;
+};
+
+type TocPathGeometry = {
+	entries: TocPathEntry[];
+};
+
+const ACTIVE_VIEWPORT_BOTTOM_MARGIN = 50;
+
 export class TOCManager {
 	private tocItems: HTMLElement[] = [];
-	private observer: IntersectionObserver | null = null;
 	private maxLevel: number;
 	private scrollTimeout: number | null = null;
 	private contentId: string;
-	private indicatorId: string;
 	private scrollOffset: number;
+
+	private activePath: SVGPathElement | null = null;
+	private activeDot: HTMLElement | null = null;
+	private pathGeometry: TocPathGeometry | null = null;
+
+	private resizeObserver: ResizeObserver | null = null;
+	private geometryFrame: number | null = null;
+	private scrollFrame: number | null = null;
+	private disposed = false;
+	private lastScrollY: number | null = null;
+	private scrollingUp = false;
+
+	private readonly onScroll = (): void => {
+		if (this.disposed || this.scrollFrame !== null) return;
+		this.scrollFrame = window.requestAnimationFrame(() => {
+			this.scrollFrame = null;
+			this.updateActiveState();
+		});
+	};
+
+	private readonly onResize = (): void => {
+		this.scheduleGeometry();
+	};
+
+	private readonly scheduleGeometry = (): void => {
+		if (this.disposed || this.geometryFrame !== null) return;
+		this.geometryFrame = window.requestAnimationFrame(() => {
+			this.geometryFrame = null;
+			this.rebuildPath();
+			this.updateActiveState();
+		});
+	};
 
 	constructor(config: TOCConfig) {
 		this.contentId = config.contentId;
-		this.indicatorId = config.indicatorId;
 		this.maxLevel = config.maxLevel || 3;
 		this.scrollOffset = config.scrollOffset || 80;
 	}
 
-	/**
-	 * 查找文章内容容器
-	 */
 	private getContentContainer(): Element | null {
 		return (
+			document.querySelector("#post-container .custom-md") ||
 			document.querySelector(".custom-md") ||
 			document.querySelector(".prose") ||
 			document.querySelector(".markdown-content")
 		);
 	}
 
-	/**
-	 * 查找所有标题
-	 */
 	private getAllHeadings(): HTMLElement[] {
 		const contentContainer = this.getContentContainer();
-		if (!contentContainer) {
-			return [];
-		}
+		if (!contentContainer) return [];
 		return Array.from(
-			contentContainer.querySelectorAll("h1, h2, h3, h4, h5, h6"),
+			contentContainer.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6"),
 		);
 	}
 
-	/**
-	 * 获取标题的纯文本内容（排除 script/style 标签的文本）
-	 */
 	private getCleanTextContent(element: HTMLElement): string {
 		const clone = element.cloneNode(true) as HTMLElement;
-		for (const el of clone.querySelectorAll("script, style")) {
-			el.remove();
-		}
+		for (const el of clone.querySelectorAll("script, style")) el.remove();
 		return clone.textContent || "";
 	}
 
-	/**
-	 * 空状态文案
-	 */
 	private getEmptyStateHTML(): string {
-		return `<div class="text-center py-8 text-gray-500 dark:text-gray-400"><p>${i18n(I18nKey.tocEmpty)}</p></div>`;
+		return `<div class="toc-empty"><p>${i18n(I18nKey.tocEmpty)}</p></div>`;
 	}
 
-	/**
-	 * 将 DOM 标题转换为与服务端一致的 TocInput
-	 */
 	private domHeadingsToInputs(headings: HTMLElement[]): TocInput[] {
 		return headings.map((heading) => {
 			const depth = Number.parseInt(heading.tagName.charAt(1), 10);
@@ -86,7 +114,6 @@ export class TOCManager {
 				.replace(/#+\s*$/, "")
 				.trim();
 
-			// 空文本回退（例如动态副标题）
 			if (!text) {
 				const dataSubtitles = heading.getAttribute("data-subtitles");
 				if (dataSubtitles) {
@@ -94,7 +121,7 @@ export class TOCManager {
 						const subtitles = JSON.parse(dataSubtitles);
 						text = Array.isArray(subtitles) ? subtitles[0] : subtitles;
 					} catch {
-						// ignore
+						// ignore invalid subtitle payload
 					}
 				}
 			}
@@ -103,188 +130,216 @@ export class TOCManager {
 		});
 	}
 
-	/**
-	 * 生成TOC HTML（客户端 fallback 路径，与服务端 SSR 输出保持一致）
-	 */
 	public generateTOCHTML(): string {
 		const headings = this.getAllHeadings();
-
-		if (headings.length === 0) {
-			return this.getEmptyStateHTML();
-		}
+		if (headings.length === 0) return this.getEmptyStateHTML();
 
 		const items = computeTocItems(this.domHeadingsToInputs(headings), {
 			maxLevel: this.maxLevel,
 		});
+		if (items.length === 0) return this.getEmptyStateHTML();
 
-		if (items.length === 0) {
-			return this.getEmptyStateHTML();
-		}
-
-		let tocHTML = "";
-		for (const item of items) {
-			tocHTML += renderTocItemHTML(item);
-		}
-
-		tocHTML += `<div id="${this.indicatorId}" style="opacity: 0;" class="toc-active-indicator"></div>`;
-
-		return tocHTML;
+		return items.map((item) => renderTocItemHTML(item)).join("");
 	}
 
-	/**
-	 * 更新TOC内容（重建，DOM 遍历路径）
-	 */
 	public updateTOCContent(): void {
 		const tocContent = document.getElementById(this.contentId);
 		if (!tocContent) return;
 
 		tocContent.innerHTML = this.generateTOCHTML();
 		this.tocItems = Array.from(
-			document.querySelectorAll(`#${this.contentId} a`),
+			tocContent.querySelectorAll<HTMLElement>("a.toc-item"),
 		);
+		this.activePath = null;
+		this.activeDot = null;
+		this.pathGeometry = null;
 	}
 
-	/**
-	 * 获取可见的标题ID
-	 */
+	/** 返回当前位于视口阅读区域内的标题 id。 */
 	private getVisibleHeadingIds(): string[] {
-		const headings = this.getAllHeadings();
-		const visibleHeadingIds: string[] = [];
+		const headingIds: string[] = [];
+		const bottomLimit = window.innerHeight - ACTIVE_VIEWPORT_BOTTOM_MARGIN;
 
-		headings.forEach((heading) => {
-			if (heading.id) {
-				const rect = heading.getBoundingClientRect();
-				const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
-
-				if (isVisible) {
-					visibleHeadingIds.push(heading.id);
-				}
-			}
-		});
-
-		// 如果没有可见标题，选择最接近屏幕顶部的标题
-		if (visibleHeadingIds.length === 0 && headings.length > 0) {
-			let closestHeading: string | null = null;
-			let minDistance = Number.POSITIVE_INFINITY;
-
-			headings.forEach((heading) => {
-				if (heading.id) {
-					const rect = heading.getBoundingClientRect();
-					const distance = Math.abs(rect.top);
-
-					if (distance < minDistance) {
-						minDistance = distance;
-						closestHeading = heading.id;
-					}
-				}
-			});
-
-			if (closestHeading) {
-				visibleHeadingIds.push(closestHeading);
+		for (const heading of this.getAllHeadings()) {
+			if (!heading.id) continue;
+			const rect = heading.getBoundingClientRect();
+			if (rect.top < bottomLimit && rect.bottom > 0) {
+				headingIds.push(heading.id);
 			}
 		}
 
-		return visibleHeadingIds;
+		return headingIds;
 	}
 
-	/**
-	 * 更新活动状态
-	 */
-	public updateActiveState(): void {
-		if (!this.tocItems || this.tocItems.length === 0) return;
+	/** 没有标题落在阅读区域内时，选择离视口顶部最近的一个，确保指示器不会丢失。 */
+	private getNearestHeadingId(): string | null {
+		let nearestId: string | null = null;
+		let nearestDistance = Number.POSITIVE_INFINITY;
 
-		// 移除所有活动状态
-		this.tocItems.forEach((item) => {
-			item.classList.remove("visible");
-		});
-
-		const visibleHeadingIds = this.getVisibleHeadingIds();
-
-		// 找到对应的TOC项并添加活动状态
-		const activeItems = this.tocItems.filter((item) => {
-			const headingId = item.dataset.headingId;
-			return headingId && visibleHeadingIds.includes(headingId);
-		});
-
-		// 添加活动状态
-		activeItems.forEach((item) => {
-			item.classList.add("visible");
-		});
-
-		// 更新活动指示器
-		this.updateActiveIndicator(activeItems);
-	}
-
-	/**
-	 * 更新活动指示器
-	 */
-	private updateActiveIndicator(activeItems: HTMLElement[]): void {
-		const indicator = document.getElementById(this.indicatorId);
-		if (!indicator || !this.tocItems.length) return;
-
-		if (activeItems.length === 0) {
-			indicator.style.opacity = "0";
-			return;
+		for (const heading of this.getAllHeadings()) {
+			if (!heading.id) continue;
+			const rect = heading.getBoundingClientRect();
+			const distance = Math.abs(rect.top);
+			if (distance < nearestDistance) {
+				nearestDistance = distance;
+				nearestId = heading.id;
+			}
 		}
 
-		const tocContent = document.getElementById(this.contentId);
+		return nearestId;
+	}
+
+	private ensurePathLayer(tocContent: HTMLElement): {
+		layer: HTMLElement;
+		svg: SVGSVGElement;
+		basePath: SVGPathElement;
+		activePath: SVGPathElement;
+		dot: HTMLElement;
+	} {
+		let layer = Array.from(tocContent.children).find((child) =>
+			child.classList.contains("toc-path-layer"),
+		) as HTMLElement | undefined;
+
+		if (!layer) {
+			layer = document.createElement("div");
+			layer.className = "toc-path-layer";
+			layer.setAttribute("aria-hidden", "true");
+			layer.innerHTML = [
+				'<svg class="toc-path-svg" aria-hidden="true" focusable="false">',
+				'<path class="toc-path-base"></path>',
+				'<path class="toc-path-active"></path>',
+				"</svg>",
+				'<span class="toc-path-dot"></span>',
+			].join("");
+			tocContent.prepend(layer);
+		}
+
+		const svg = layer.querySelector<SVGSVGElement>(".toc-path-svg");
+		const basePath = layer.querySelector<SVGPathElement>(".toc-path-base");
+		const activePath = layer.querySelector<SVGPathElement>(".toc-path-active");
+		const dot = layer.querySelector<HTMLElement>(".toc-path-dot");
+		if (!svg || !basePath || !activePath || !dot) {
+			throw new Error("TOC path layer is incomplete");
+		}
+
+		return { layer, svg, basePath, activePath, dot };
+	}
+
+	/**
+	 * 生成连续目录路径。
+	 * 每个目录项只贡献从自身文本上沿到下沿的路径段；相邻两项之间用一条三次
+	 * 贝塞尔曲线衔接，因此进入子级和返回父级都不会出现断线。
+	 */
+	private rebuildPath(): void {
+		if (this.disposed) return;
+		const tocContent = document.getElementById(
+			this.contentId,
+		) as HTMLElement | null;
 		if (!tocContent) return;
+		if (this.tocItems.length === 0 || tocContent.clientHeight === 0) return;
 
-		const contentRect = tocContent.getBoundingClientRect();
-		const firstActive = activeItems[0];
-		const lastActive = activeItems[activeItems.length - 1];
+		const positions: Array<{ top: number; bottom: number; rail: number }> = [];
+		let pathData = "";
+		let width = 0;
+		let height = 0;
 
-		const firstRect = firstActive.getBoundingClientRect();
-		const lastRect = lastActive.getBoundingClientRect();
+		for (let i = 0; i < this.tocItems.length; i++) {
+			const item = this.tocItems[i];
+			const style = getComputedStyle(item);
+			const level = this.getItemDepthLevel(item);
+			const rail = 8.5 + level * 8;
+			const top = item.offsetTop + Number.parseFloat(style.paddingTop);
+			const bottom =
+				item.offsetTop +
+				item.clientHeight -
+				Number.parseFloat(style.paddingBottom);
 
-		const top = firstRect.top - contentRect.top;
-		const height = lastRect.bottom - firstRect.top;
+			if (i === 0) {
+				pathData += ` M${rail} ${top} L${rail} ${bottom}`;
+			} else {
+				const prev = positions[i - 1];
+				pathData += ` C ${prev.rail} ${top - 4} ${rail} ${prev.bottom + 4} ${rail} ${top} L${rail} ${bottom}`;
+			}
 
-		indicator.style.top = `${top}px`;
-		indicator.style.height = `${height}px`;
-		indicator.style.opacity = "1";
-
-		// 自动滚动到活动项
-		if (firstActive) {
-			this.scrollToActiveItem(firstActive);
+			positions.push({ top, bottom, rail });
+			width = Math.max(width, rail + 8);
+			height = Math.max(height, bottom);
 		}
+
+		if (width <= 0 || height <= 0) return;
+
+		const { layer, svg, basePath, activePath, dot } =
+			this.ensurePathLayer(tocContent);
+
+		layer.style.display = "block";
+		layer.style.width = `${width}px`;
+		layer.style.height = `${height}px`;
+		svg.setAttribute("width", String(width));
+		svg.setAttribute("height", String(height));
+		svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+		basePath.setAttribute("d", pathData);
+		activePath.setAttribute("d", pathData);
+		dot.style.setProperty("offset-path", `path("${pathData}")`);
+
+		// 精确测量每项目录文本在整条路径上的起止位置，供圆点无抖动定位。
+		const totalLength = basePath.getTotalLength();
+		const lengthAtY = (targetY: number, fromLength: number): number => {
+			let length = Math.min(fromLength, totalLength);
+			const step = 0.5;
+			while (
+				length < totalLength &&
+				basePath.getPointAtLength(length).y < targetY
+			) {
+				length = Math.min(totalLength, length + step);
+			}
+			return length;
+		};
+
+		const entries: TocPathEntry[] = [];
+		let cursor = 0;
+		for (const position of positions) {
+			cursor = lengthAtY(position.top, cursor);
+			const startLength = cursor;
+			cursor = lengthAtY(position.bottom, cursor);
+			entries.push({
+				...position,
+				startLength,
+				endLength: cursor,
+			});
+		}
+
+		this.activePath = activePath;
+		this.activeDot = dot;
+		this.pathGeometry = { entries };
 	}
 
-	/**
-	 * 滚动到活动项
-	 */
-	private scrollToActiveItem(activeItem: HTMLElement): void {
-		if (!activeItem) return;
+	private getItemDepthLevel(item: HTMLElement): number {
+		const levelClass = Array.from(item.classList).find((className) =>
+			className.startsWith("toc-level-"),
+		);
+		return Number(levelClass?.replace("toc-level-", "")) || 0;
+	}
 
+	private scrollToActiveItem(activeItem: HTMLElement): void {
 		const tocContainer = document
 			.querySelector(`#${this.contentId}`)
 			?.closest(".toc-scroll-container");
 		if (!tocContainer) return;
+		if (this.scrollTimeout) clearTimeout(this.scrollTimeout);
 
-		// 清除之前的定时器
-		if (this.scrollTimeout) {
-			clearTimeout(this.scrollTimeout);
-		}
-
-		// 使用节流机制
 		this.scrollTimeout = window.setTimeout(() => {
 			const containerRect = tocContainer.getBoundingClientRect();
 			const itemRect = activeItem.getBoundingClientRect();
-
-			// 只在元素不在可视区域时才滚动
 			const isVisible =
 				itemRect.top >= containerRect.top &&
 				itemRect.bottom <= containerRect.bottom;
 
 			if (!isVisible) {
-				const itemOffsetTop = (activeItem as HTMLElement).offsetTop;
+				const itemOffsetTop = activeItem.offsetTop;
 				const containerHeight = tocContainer.clientHeight;
 				const itemHeight = activeItem.clientHeight;
-
-				// 计算目标滚动位置，将元素居中显示
 				const targetScroll =
 					itemOffsetTop - containerHeight / 2 + itemHeight / 2;
-
 				tocContainer.scrollTo({
 					top: targetScroll,
 					behavior: "smooth",
@@ -293,9 +348,58 @@ export class TOCManager {
 		}, 100);
 	}
 
-	/**
-	 * 处理点击事件
-	 */
+	public updateActiveState(): void {
+		if (this.disposed) return;
+		if (!this.tocItems.length) return;
+
+		if (!this.pathGeometry) this.rebuildPath();
+
+		const visibleIds = new Set(this.getVisibleHeadingIds());
+		if (visibleIds.size === 0) {
+			const nearestId = this.getNearestHeadingId();
+			if (nearestId) visibleIds.add(nearestId);
+		}
+
+		const activeIndices: number[] = [];
+		this.tocItems.forEach((item, index) => {
+			const isActive = visibleIds.has(item.dataset.headingId || "");
+			item.classList.toggle("visible", isActive);
+			if (isActive) activeIndices.push(index);
+		});
+
+		if (!this.pathGeometry || !this.activePath || !this.activeDot) return;
+		if (activeIndices.length === 0) {
+			this.activeDot.style.setProperty("--opacity", "0");
+			return;
+		}
+
+		const entries = this.pathGeometry.entries;
+		const firstIndex = activeIndices[0];
+		const lastIndex = activeIndices[activeIndices.length - 1];
+		const firstEntry = entries[firstIndex];
+		const lastEntry = entries[lastIndex];
+		if (!firstEntry || !lastEntry) return;
+
+		this.activePath.style.clipPath = `polygon(0px ${firstEntry.top}px, 100% ${firstEntry.top}px, 100% ${lastEntry.bottom}px, 0px ${lastEntry.bottom}px)`;
+
+		const currentScrollY = window.scrollY;
+		if (this.lastScrollY !== null) {
+			if (currentScrollY < this.lastScrollY - 0.5) this.scrollingUp = true;
+			else if (currentScrollY > this.lastScrollY + 0.5)
+				this.scrollingUp = false;
+		}
+		this.lastScrollY = currentScrollY;
+
+		const distance = this.scrollingUp
+			? firstEntry.startLength
+			: lastEntry.endLength;
+		this.activeDot.style.setProperty("--offset-distance", `${distance}px`);
+		this.activeDot.style.setProperty("--opacity", "1");
+
+		const activeItem = this.tocItems[this.scrollingUp ? firstIndex : lastIndex];
+		if (activeItem) this.scrollToActiveItem(activeItem);
+	}
+
 	public handleClick(event: Event): void {
 		event.preventDefault();
 		const target = event.currentTarget as HTMLAnchorElement;
@@ -309,80 +413,54 @@ export class TOCManager {
 				targetElement.getBoundingClientRect().top +
 				window.pageYOffset -
 				this.scrollOffset;
-
-			window.scrollTo({
-				top: targetTop,
-				behavior: "smooth",
-			});
+			window.scrollTo({ top: targetTop, behavior: "smooth" });
 		}
 	}
 
-	/**
-	 * 设置IntersectionObserver
-	 */
-	public setupObserver(): void {
-		const headings = this.getAllHeadings();
-
-		if (this.observer) {
-			this.observer.disconnect();
-		}
-
-		this.observer = new IntersectionObserver(
-			() => {
-				this.updateActiveState();
-			},
-			{
-				rootMargin: "0px 0px 0px 0px",
-				threshold: 0,
-			},
-		);
-
-		headings.forEach((heading) => {
-			if (heading.id) {
-				this.observer?.observe(heading);
-			}
-		});
-	}
-
-	/**
-	 * 绑定点击事件
-	 */
 	public bindClickEvents(): void {
 		this.tocItems.forEach((item) => {
 			item.addEventListener("click", this.handleClick.bind(this));
 		});
 	}
 
-	/**
-	 * 清理
-	 */
-	public cleanup(): void {
-		if (this.observer) {
-			this.observer.disconnect();
-			this.observer = null;
+	private setupListeners(): void {
+		window.addEventListener("scroll", this.onScroll, { passive: true });
+		window.addEventListener("resize", this.onResize);
+
+		const tocContent = document.getElementById(this.contentId);
+		if (tocContent && typeof ResizeObserver !== "undefined") {
+			this.resizeObserver = new ResizeObserver(this.scheduleGeometry);
+			this.resizeObserver.observe(tocContent);
 		}
-		if (this.scrollTimeout) {
-			clearTimeout(this.scrollTimeout);
-			this.scrollTimeout = null;
-		}
+		document.fonts?.ready
+			.then(() => {
+				if (!this.disposed) this.scheduleGeometry();
+			})
+			.catch(() => undefined);
 	}
 
-	/**
-	 * 重建目录（DOM 遍历生成列表）+ 绑定交互。
-	 * 用于 fallback：加密文章解密后、空 SSR、或站内导航后侧栏 DOM 变旧时。
-	 */
+	public cleanup(): void {
+		this.disposed = true;
+		window.removeEventListener("scroll", this.onScroll);
+		window.removeEventListener("resize", this.onResize);
+		this.resizeObserver?.disconnect();
+		this.resizeObserver = null;
+		if (this.scrollTimeout) clearTimeout(this.scrollTimeout);
+		this.scrollTimeout = null;
+		if (this.geometryFrame !== null) cancelAnimationFrame(this.geometryFrame);
+		this.geometryFrame = null;
+		if (this.scrollFrame !== null) cancelAnimationFrame(this.scrollFrame);
+		this.scrollFrame = null;
+	}
+
 	public render(): void {
 		this.updateTOCContent();
 		this.bindClickEvents();
-		this.setupObserver();
+		this.setupListeners();
+		this.rebuildPath();
 		this.updateActiveState();
 	}
 
-	/**
-	 * 判断现有锚点是否与当前正文的目录完全一致（避免站内导航后侧栏 DOM 未被
-	 * swup 替换、仍显示上一篇目录的情况）。用与 SSR 相同的算法从当前正文算出
-	 * 期望 id 序列并逐一比对——不同文章即使共用个别标题名也不会误判。
-	 */
 	private anchorsMatchCurrentContent(anchors: HTMLElement[]): boolean {
 		const expected = computeTocItems(
 			this.domHeadingsToInputs(this.getAllHeadings()),
@@ -394,17 +472,13 @@ export class TOCManager {
 		);
 	}
 
-	/**
-	 * 附着到已有的服务端渲染锚点上（不重新生成列表），只绑定滚动高亮/点击。
-	 * 若没有 SSR 锚点、或锚点属于上一篇文章（侧栏未被 swup 替换），回退到 render()。
-	 */
 	public attach(): void {
 		const tocContent = document.getElementById(this.contentId);
 		if (!tocContent) return;
+		const anchors = Array.from(
+			tocContent.querySelectorAll<HTMLElement>("a.toc-item"),
+		);
 
-		const anchors = Array.from(tocContent.querySelectorAll<HTMLElement>("a"));
-
-		// 没有锚点（加密未解密/空）或锚点是上一篇的 → 重建
 		if (anchors.length === 0 || !this.anchorsMatchCurrentContent(anchors)) {
 			this.render();
 			return;
@@ -412,13 +486,11 @@ export class TOCManager {
 
 		this.tocItems = anchors;
 		this.bindClickEvents();
-		this.setupObserver();
+		this.setupListeners();
+		this.rebuildPath();
 		this.updateActiveState();
 	}
 
-	/**
-	 * 初始化（向后兼容别名，等价于 render()）
-	 */
 	public init(): void {
 		this.render();
 	}

@@ -1,11 +1,12 @@
 ---
 import type { MarkdownHeading } from "astro";
+import { Icon } from "astro-icon/components";
 import FloatingButton from "@/components/common/FloatingButton.astro";
 import { sidebarLayoutConfig } from "@/config/sidebarConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import "@/styles/toc.css";
-import { computeTocItems } from "@/utils/toc-shared";
+import { computeTocItems, renderTocItemHTML } from "@/utils/toc-shared";
 
 interface Props {
 	headings: MarkdownHeading[];
@@ -25,6 +26,7 @@ const isSidebarTocEnabled = sidebarTocComponent?.enable ?? false;
 const sidebarPosition = sidebarLayoutConfig.position;
 const hideSidebarOnPostPage =
 	sidebarLayoutConfig.hideSidebarOnPostPage === true;
+const tocTitle = i18n(I18nKey.tableOfContents);
 ---
 
 <!-- 悬浮TOC按钮 -->
@@ -44,6 +46,15 @@ const hideSidebarOnPostPage =
     class="floating-toc-panel hide overflow-hidden rounded-2xl shadow-2xl backdrop-blur-lg border border-white/20 dark:border-white/10 md:w-80 w-[calc(100vw-2rem)] md:max-h-96 max-h-[calc(100vh-8rem)] py-3"
     style="background-color: var(--card-bg-transparent);"
     >
+    <h3 class="toc-title px-3 pb-1">
+      <Icon
+        is:inline
+        name="material-symbols:format-align-left-rounded"
+        class="toc-title-icon"
+        aria-hidden="true"
+      />
+      <span>{tocTitle}</span>
+    </h3>
     <div class="toc-scroll-container px-3">
         <div
         class="toc-content"
@@ -53,28 +64,8 @@ const hideSidebarOnPostPage =
         {!encrypted && items.length > 0 && (
           <>
             {items.map((item) => (
-              <a
-                href={item.href}
-                class={`toc-item toc-level-${item.depthLevel}`}
-                data-heading-id={item.headingId}
-                aria-label={item.text}
-                title={item.text}
-              >
-                <div class={`toc-badge ${item.badgeKind === "index" ? "toc-badge-index" : ""}`}>
-                  {item.badgeKind === "index" ? (
-                    item.badgeIndex
-                  ) : item.badgeKind === "dot" ? (
-                    <span class="toc-badge-dot"></span>
-                  ) : (
-                    <span class="toc-badge-dot toc-badge-dot-sm"></span>
-                  )}
-                </div>
-                <div class={`toc-label ${item.labelPrimary ? "toc-label-primary" : "toc-label-secondary"}`}>
-                  {item.text}
-                </div>
-              </a>
+              <Fragment set:html={renderTocItemHTML(item)} />
             ))}
-            <div id="floating-active-indicator" class="toc-active-indicator" style="opacity: 0;"></div>
           </>
         )}
         {!encrypted && items.length === 0 && (
@@ -309,7 +300,6 @@ const hideSidebarOnPostPage =
       // 创建新实例
       window.FloatingTOC.manager = new TOCManager({
         contentId: "floating-toc-content",
-        indicatorId: "floating-active-indicator",
         maxLevel: 3,
         scrollOffset: 80,
       });

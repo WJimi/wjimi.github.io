@@ -21,7 +21,7 @@ export const zh_CN: Translation = {
 	[Key.allTags]: "全部标签",
 	[Key.recentPosts]: "最新文章",
 	[Key.postList]: "文章列表",
-	[Key.tableOfContents]: "文章目录",
+	[Key.tableOfContents]: "本页目录",
 	[Key.tocEmpty]: "当前页面没有目录",
 	[Key.music]: "音乐",
 	[Key.dynamic]: "动态",
@@ -96,6 +96,9 @@ export const zh_CN: Translation = {
 	[Key.noData]: "暂无数据",
 
 	[Key.themeColor]: "主题色相",
+	[Key.neutralBluePalette]: "中性蓝",
+	[Key.sameCategoryPosts]: "同分类文章",
+	[Key.sameTagPosts]: "同标签文章",
 
 	[Key.lightMode]: "亮色",
 	[Key.darkMode]: "暗色",

@@ -1,5 +1,6 @@
 <script lang="ts">
 import {
+	NEUTRAL_BLUE_PRESET_HUE,
 	WALLPAPER_BANNER,
 	WALLPAPER_FULLSCREEN,
 	WALLPAPER_NONE,
@@ -640,8 +641,26 @@ $effect(() => {
 			</div>
 			<div class="hue-slider-shell w-full h-6 px-1 bg-[oklch(0.80_0.10_0)] dark:bg-[oklch(0.70_0.10_0)] rounded-md select-none">
 				<input aria-label={i18n(I18nKey.themeColor)} type="range" min="0" max="360" bind:value={hue}
+					   aria-valuetext={hue === NEUTRAL_BLUE_PRESET_HUE ? i18n(I18nKey.neutralBluePalette) : String(hue)}
 					   class="slider" id="colorSlider" step="5" style="width: 100%">
 			</div>
+			<button
+				type="button"
+				class="neutral-blue-preset w-full btn-regular rounded-md py-2 px-3 mt-2 flex items-center gap-2.5 active:scale-95 transition-all"
+				class:is-active={hue === NEUTRAL_BLUE_PRESET_HUE}
+				aria-pressed={hue === NEUTRAL_BLUE_PRESET_HUE}
+				onclick={() => {
+					hue = NEUTRAL_BLUE_PRESET_HUE;
+					requestAnimationFrame(refreshAllRangeProgress);
+				}}
+			>
+				<span class="palette-swatch" aria-hidden="true"></span>
+				<span class="text-sm flex-1 text-left">{i18n(I18nKey.neutralBluePalette)}</span>
+				{#if hue === NEUTRAL_BLUE_PRESET_HUE}
+					<Icon icon="material-symbols:check-rounded" class="text-[1rem]"></Icon>
+				{/if}
+				<span class="text-xs opacity-60 font-mono">361</span>
+			</button>
 		</div>
 		{/if}
 

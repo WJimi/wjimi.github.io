@@ -115,6 +115,7 @@ const relatedPosts = await getRelatedPosts(entry, 5);
   setOGTypeArticle={true}
   postSlug={entry.id}
   postCategory={entry.data.category || undefined}
+  postTags={entry.data.tags}
   headings={headings}
   encrypted={!!entry.data.password}
   bannerPostMeta={bannerPostMeta}
@@ -129,7 +130,7 @@ const relatedPosts = await getRelatedPosts(entry, 5);
     set:html={JSON.stringify(jsonLd)}
   />
   <div
-    class="flex w-full rounded-(--radius-large) overflow-hidden relative mb-4"
+    class="post-detail-shell flex w-full rounded-(--radius-large) overflow-hidden relative mb-4"
   >
     <div
       id="post-container"

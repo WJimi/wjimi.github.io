@@ -1,0 +1,73 @@
+/*
+ * Hue value 361 is a palette preset code, not an OKLCH hue angle.
+ * It maps the whole site to a neutral gray/white surface with a fixed blue accent.
+ */
+:root[data-palette="neutral-blue"] {
+  --primary: oklch(0.55 0.17 255);
+  --page-bg: oklch(0.975 0 0);
+  --card-bg: oklch(1 0 0);
+  --card-bg-transparent: rgb(255 255 255 / var(--card-transparent-opacity, 0.6));
+  --btn-content: oklch(0.46 0.14 255);
+  --btn-regular-bg: oklch(0.955 0 0);
+  --btn-regular-bg-hover: oklch(0.925 0 0);
+  --btn-regular-bg-active: oklch(0.89 0 0);
+  --btn-plain-bg-hover: oklch(0.955 0 0);
+  --btn-plain-bg-active: oklch(0.975 0 0);
+  --btn-card-bg-hover: oklch(0.985 0 0);
+  --btn-card-bg-active: oklch(0.94 0 0);
+  --deep-text: oklch(0.22 0 0);
+  --title-active: oklch(0.48 0.14 255);
+  --inline-code-bg: oklch(0.94 0 0);
+  --inline-code-color: oklch(0.34 0 0);
+  --muted: oklch(0.93 0 0);
+  --selection-bg: oklch(0.90 0.05 255);
+  --codeblock-bg: oklch(0.17 0 0);
+  --codeblock-topbar-bg: oklch(0.27 0 0);
+  --link-underline: oklch(0.84 0.08 255);
+  --link-hover: oklch(0.93 0.04 255);
+  --link-active: oklch(0.88 0.07 255);
+  --float-panel-bg: oklch(1 0 0);
+  --toc-badge-bg: oklch(0.93 0.035 255);
+  --toc-btn-hover: oklch(0.94 0.025 255);
+  --toc-btn-active: oklch(0.90 0.045 255);
+  --toc-indicator-bg: oklch(0.94 0 0);
+  --toc-item-active: oklch(0.55 0.17 255);
+  --l2d-msg-bg: oklch(0.55 0.17 255);
+}
+
+:root.dark[data-palette="neutral-blue"] {
+  --primary: oklch(0.72 0.15 255);
+  --page-bg: oklch(0.16 0 0);
+  --card-bg: oklch(0.22 0 0);
+  --card-bg-transparent: rgb(26 26 26 / var(--card-transparent-opacity, 0.6));
+  --btn-content: oklch(0.80 0.10 255);
+  --btn-regular-bg: oklch(0.27 0 0);
+  --btn-regular-bg-hover: oklch(0.32 0 0);
+  --btn-regular-bg-active: oklch(0.37 0 0);
+  --btn-plain-bg-hover: oklch(0.27 0 0);
+  --btn-plain-bg-active: oklch(0.23 0 0);
+  --btn-card-bg-hover: oklch(0.26 0 0);
+  --btn-card-bg-active: oklch(0.32 0 0);
+  --deep-text: oklch(0.92 0 0);
+  --title-active: oklch(0.80 0.12 255);
+  --inline-code-bg: oklch(0.25 0 0);
+  --inline-code-color: oklch(0.84 0 0);
+  --muted: oklch(0.25 0 0);
+  --selection-bg: oklch(0.38 0.08 255);
+  --codeblock-bg: oklch(0.16 0 0);
+  --codeblock-topbar-bg: oklch(0.12 0 0);
+  --link-underline: oklch(0.45 0.10 255);
+  --link-hover: oklch(0.45 0.10 255);
+  --link-active: oklch(0.40 0.09 255);
+  --float-panel-bg: oklch(0.19 0 0);
+  --toc-btn-hover: oklch(0.27 0.03 255);
+  --toc-btn-active: oklch(0.32 0.04 255);
+  --toc-indicator-bg: oklch(0.25 0 0);
+  --toc-item-active: oklch(0.72 0.15 255);
+  --l2d-msg-bg: oklch(0.35 0.08 255);
+}
+
+/* Keep the card background neutral even when card-follow-theme is enabled. */
+:root[data-palette="neutral-blue"]:not(.dark) body.card-follow-theme-hue {
+  --card-bg: oklch(1 0 0);
+}

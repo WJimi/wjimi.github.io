@@ -98,6 +98,9 @@ export const ja: Translation = {
 	[Key.noData]: "データなし",
 
 	[Key.themeColor]: "テーマカラー",
+	[Key.neutralBluePalette]: "ニュートラルブルー",
+	[Key.sameCategoryPosts]: "同じカテゴリ",
+	[Key.sameTagPosts]: "同じタグ",
 
 	[Key.lightMode]: "ライト",
 	[Key.darkMode]: "ダーク",

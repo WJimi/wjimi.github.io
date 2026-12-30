@@ -99,6 +99,9 @@ export const ru: Translation = {
 	[Key.noData]: "Нет данных",
 
 	[Key.themeColor]: "Цвет темы",
+	[Key.neutralBluePalette]: "Нейтральный синий",
+	[Key.sameCategoryPosts]: "Та же категория",
+	[Key.sameTagPosts]: "Те же теги",
 
 	[Key.lightMode]: "Светлая",
 	[Key.darkMode]: "Тёмная",

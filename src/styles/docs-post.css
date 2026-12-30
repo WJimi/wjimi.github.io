@@ -1,0 +1,509 @@
+/*
+ * 文章详情页的文档式阅读布局。
+ * 只在页面存在 #post-container 时生效，首页和其他页面保持原有样式。
+ */
+
+:root:has(#post-container) {
+  --docs-header-height: 4.5rem;
+  --docs-bg: oklch(0.985 0 0);
+  --docs-text: oklch(0.235 0 0);
+  --docs-muted: oklch(0.5 0 0);
+  --docs-faint: oklch(0.64 0 0);
+  --docs-line: oklch(0.905 0 0);
+  --docs-line-strong: color-mix(in oklab, var(--docs-text) 12%, transparent);
+  --docs-hover: color-mix(in oklab, var(--docs-text) 5%, transparent);
+  --docs-accent: var(--primary);
+  --docs-left-width: 16rem;
+  --docs-right-width: 16rem;
+  --docs-content-width: 48rem;
+  --docs-gap: 2rem;
+  background-color: var(--docs-bg);
+}
+
+:root.dark:has(#post-container) {
+  --docs-bg: oklch(0.155 0 0);
+  --docs-text: oklch(0.92 0 0);
+  --docs-muted: oklch(0.65 0 0);
+  --docs-faint: oklch(0.5 0 0);
+  --docs-line: oklch(0.27 0 0);
+  --docs-line-strong: color-mix(in oklab, white 12%, transparent);
+  --docs-hover: color-mix(in oklab, white 6%, transparent);
+}
+
+html {
+  transition: background-color 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+  transition: background-color 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body:has(#post-container) {
+  background-color: var(--docs-bg);
+  color: var(--docs-text);
+}
+
+/* 壁纸和顶部高光用淡出而不是瞬切，让首页到文章页的切换更连贯。 */
+body:has(#post-container) #wallpaper-wrapper {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body:has(#post-container) .top-gradient-highlight {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html.is-changing #wallpaper-wrapper,
+html.is-changing .top-gradient-highlight {
+  transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+body:has(#post-container) #banner-dim-container,
+body:has(#post-container) #banner-overlay-container,
+body:has(#post-container) #header-waves,
+body:has(#post-container) #wallpaper-gradient,
+body:has(#post-container) #progress-bar {
+  display: none !important;
+}
+
+/* 涉及文章页的 Swup 过场：更短位移、更柔和的缓动和略长的呼吸时间。 */
+html.article-view-transition .transition-main {
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.article-view-transition.is-animating .transition-main {
+  transform: translateY(0.75rem);
+}
+
+html.article-view-transition .transition-leaving {
+  transition:
+    opacity 170ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 170ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.article-view-transition.is-animating.is-leaving .transition-leaving {
+  transform: translateY(-0.5rem);
+}
+
+/* 顶栏位置与尺寸完全沿用首页；主内容与首页共用同一个 5.5rem 起始位置。 */
+body:has(#post-container) #content-shell {
+  z-index: 30;
+}
+
+body:has(#post-container) #content-shell > div.relative {
+  width: min(1380px, calc(100% - 3rem));
+  max-width: none;
+  margin-inline: auto;
+}
+
+body:has(#post-container) #main-grid {
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0;
+  row-gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0 !important;
+  transition: none !important;
+}
+
+@media (min-width: 768px) {
+  body:has(#post-container) #main-grid {
+    grid-template-columns: var(--docs-left-width) minmax(0, var(--docs-content-width));
+    column-gap: var(--docs-gap);
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1280px) {
+  body:has(#post-container) #main-grid {
+    grid-template-columns:
+      var(--docs-left-width)
+      minmax(0, var(--docs-content-width))
+      var(--docs-right-width);
+  }
+}
+
+body:has(#post-container) .post-detail-shell {
+  margin-bottom: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+/* 文章本体直接落在页面底色上，不再使用卡片外壳。 */
+body:has(#post-container) #post-container {
+  z-index: auto;
+  padding: 2.5rem 0 1rem !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* 标题前的主色竖条和元信息图标底块会重新制造“盒子感”，文章页轻量去掉。 */
+body:has(#post-container) #post-container [data-pagefind-meta="title"]::before {
+  display: none !important;
+}
+
+body:has(#post-container) #post-container .meta-icon {
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+  margin-right: 0.3rem !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+body:has(#post-container) #post-container .meta-icon .text-xl {
+  font-size: 1.1rem !important;
+}
+
+/* 文章页代码块：去掉仿终端三点标题栏，保留语言徽章和复制按钮。 */
+body:has(#post-container) .expressive-code .frame .header {
+  display: none !important;
+}
+
+body:has(#post-container) .expressive-code .frame pre {
+  border-radius: var(--ec-brdRad, 0.75rem) !important;
+}
+
+body:has(#post-container) .expressive-code .frame .copy {
+  top: 0.5rem !important;
+  right: 0.55rem !important;
+}
+
+/* 左侧导航栏：分组列表，而不是一张张卡片。 */
+body:has(#post-container) #left-sidebar {
+  max-width: none !important;
+  margin: 0 !important;
+  padding-right: 1.5rem;
+  border-right: 1px solid var(--docs-line);
+}
+
+body:has(#post-container) #left-sidebar-sticky {
+  top: var(--docs-header-height) !important;
+  height: calc(100vh - var(--docs-header-height));
+  padding: 1.5rem 0 2.5rem;
+  gap: 1.75rem !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+body:has(#post-container) #left-sidebar-sticky::-webkit-scrollbar,
+body:has(#post-container) #right-sidebar-sticky::-webkit-scrollbar,
+body:has(#post-container) .docs-toc .toc-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* 文章页左侧：同分类、同标签文章 */
+body:has(#post-container) .article-related {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+body:has(#post-container) .related-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.55rem;
+  color: var(--docs-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+}
+
+body:has(#post-container) .related-context {
+  margin: 0 0 0.45rem;
+  color: var(--docs-faint);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+body:has(#post-container) .related-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body:has(#post-container) .related-item {
+  display: block;
+  padding: 0.32rem 0.5rem;
+  border-radius: 0.375rem;
+  color: var(--docs-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+body:has(#post-container) .related-item:hover {
+  background: var(--docs-hover);
+  color: var(--docs-text);
+}
+
+body:has(#post-container) .related-item.is-current {
+  background: color-mix(in oklab, var(--primary) 9%, transparent);
+  color: var(--primary);
+  font-weight: 500;
+}
+
+/* 右侧目录栏：没有卡片，只有一条安静的阅读轨道。 */
+body:has(#post-container) #right-sidebar {
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+body:has(#post-container) #right-sidebar-sticky {
+  top: var(--docs-header-height) !important;
+  height: calc(100vh - var(--docs-header-height));
+  gap: 0 !important;
+}
+
+body:has(#post-container) #sidebar-toc.docs-toc {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 1.5rem 0 1.5rem;
+}
+
+body:has(#post-container) .docs-toc .toc-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.35rem;
+  color: var(--docs-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+body:has(#post-container) .docs-toc .toc-title-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+body:has(#post-container) .docs-toc .toc-scroll-container {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 16px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 16px),
+    transparent 100%
+  );
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-content {
+  position: relative;
+  gap: 0;
+  padding: 1rem 0;
+  contain: none;
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-item {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: 1.9rem;
+  padding: 0.34rem 0 0.34rem 1.25rem;
+  border-radius: 0;
+  background: transparent;
+  color: var(--docs-muted);
+  overflow: visible;
+  transform: none;
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-item:hover {
+  background: transparent;
+  color: var(--docs-text);
+  transform: none;
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-item.toc-level-1 {
+  padding-left: 2rem;
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-item.toc-level-2 {
+  padding-left: 2.75rem;
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-label {
+  display: block;
+  max-width: none;
+  overflow: visible;
+  color: inherit !important;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-item.visible {
+  color: var(--docs-accent);
+}
+
+/* Fumadocs 风格目录轨道：整条灰色路径 + 按阅读范围裁切的蓝色路径 + 沿路径移动的圆点。 */
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-base,
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-active {
+  fill: none;
+  stroke-width: 1;
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-base {
+  stroke: var(--docs-line-strong);
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-active {
+  stroke: var(--docs-accent);
+  transition: clip-path 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-path-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--docs-accent);
+  offset-distance: var(--offset-distance, 0px);
+  opacity: var(--opacity, 0);
+  transition:
+    opacity 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    offset-distance 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+body:has(#post-container) #floating-toc-panel {
+  padding: 0.85rem 0 0.6rem;
+  border: 1px solid var(--docs-line);
+  border-radius: 0.75rem;
+  background-color: var(--docs-bg) !important;
+  box-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.35);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body:has(#post-container) #floating-toc-panel .toc-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--docs-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+body:has(#post-container) #floating-toc-panel .toc-title-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+body:has(#post-container) #floating-toc-panel .toc-content {
+  padding: 0.65rem 0 0.2rem;
+}
+
+body:has(#post-container) #floating-toc-panel .toc-scroll-container {
+  max-height: calc(24rem - 3.5rem);
+}
+
+body:has(#post-container) :is(.docs-toc, #floating-toc-panel) .toc-empty {
+  padding: 1rem 0;
+  color: var(--docs-faint);
+  font-size: 0.875rem;
+}
+
+/* 目录已固定显示在右侧时，不再显示右下角悬浮按钮组。 */
+@media (min-width: 1280px) {
+  body:has(#post-container) .floating-controls-container {
+    display: none !important;
+  }
+}
+
+/* 页脚收成一条细分隔线，不再保留圆角虚线框。 */
+body:has(#post-container) #main-grid > .footer {
+  margin-top: 1.5rem;
+}
+
+body:has(#post-container) #main-grid > .footer > div:first-child {
+  display: none;
+}
+
+body:has(#post-container) #main-grid > .footer > div:last-child {
+  margin: 0 0 2rem;
+  padding: 1.75rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--docs-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+@media (max-width: 767px) {
+  body:has(#post-container) #content-shell > div.relative {
+    width: calc(100% - 1.5rem);
+  }
+
+  body:has(#post-container) #post-container {
+    padding-top: 1.75rem !important;
+  }
+}
+
+/*
+ * `.wallpaper-transparent .card-base` 在 components 层用 !important 设置了
+ * 半透明背景；这里在同一层用更高特异性去掉文章本体的卡片底色。
+ */
+@layer components {
+  body:has(#post-container) #post-container {
+    background-color: transparent !important;
+  }
+}

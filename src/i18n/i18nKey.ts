@@ -86,6 +86,9 @@ enum I18nKey {
 	musicAudioPlayer = "musicAudioPlayer",
 
 	themeColor = "themeColor",
+	neutralBluePalette = "neutralBluePalette",
+	sameCategoryPosts = "sameCategoryPosts",
+	sameTagPosts = "sameTagPosts",
 
 	lightMode = "lightMode",
 	darkMode = "darkMode",

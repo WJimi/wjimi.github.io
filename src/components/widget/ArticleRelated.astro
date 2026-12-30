@@ -1,0 +1,94 @@
+---
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import { getSortedPostsList } from "@/utils/content-utils";
+import { getPostUrlBySlug } from "@/utils/url-utils";
+
+interface Props {
+	id: string;
+	category?: string | null;
+	tags?: string[];
+	class?: string;
+	style?: string;
+}
+
+const {
+	id: currentPostId,
+	category,
+	tags = [],
+	class: className,
+	style,
+} = Astro.props;
+
+const currentCategory = category?.trim() || null;
+const currentTags = Array.from(
+	new Set(tags.map((tag) => tag.trim()).filter(Boolean)),
+);
+const sortedPosts = await getSortedPostsList();
+
+const categoryPosts = currentCategory
+	? sortedPosts.filter(
+			(post) => (post.data.category || "").trim() === currentCategory,
+		)
+	: [];
+const tagPosts = currentTags.length
+	? sortedPosts.filter((post) =>
+			(post.data.tags || []).some((tag) => currentTags.includes(tag.trim())),
+		)
+	: [];
+---
+
+<section class:list={["article-related", className]} style={style}>
+	{
+		categoryPosts.length > 0 && (
+			<div class="related-group">
+				<h3 class="related-title">{i18n(I18nKey.sameCategoryPosts)}</h3>
+				<p class="related-context">{currentCategory}</p>
+				<ul class="related-list">
+					{categoryPosts.map((post) => {
+						const isCurrent = post.id === currentPostId;
+						return (
+							<li>
+								<a
+									href={getPostUrlBySlug(post.id)}
+									class:list={["related-item", { "is-current": isCurrent }]}
+									aria-current={isCurrent ? "page" : undefined}
+									title={post.data.title}
+								>
+									{post.data.title}
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			</div>
+		)
+	}
+	{
+		tagPosts.length > 0 && (
+			<div class="related-group">
+				<h3 class="related-title">{i18n(I18nKey.sameTagPosts)}</h3>
+				<p class="related-context">
+					{currentTags.map((tag) => `#${tag}`).join(" ")}
+				</p>
+				<ul class="related-list">
+					{tagPosts.map((post) => {
+						const isCurrent = post.id === currentPostId;
+						return (
+							<li>
+								<a
+									href={getPostUrlBySlug(post.id)}
+									class:list={["related-item", { "is-current": isCurrent }]}
+									aria-current={isCurrent ? "page" : undefined}
+									title={post.data.title}
+								>
+									{post.data.title}
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			</div>
+		)
+	}
+</section>

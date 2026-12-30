@@ -11,7 +11,9 @@
 @import './anime-bangumi.css';
 @import './tags.css';
 @import './display-settings.css';
+@import './palette-neutral-blue.css';
 @import './categories.css';
+@import './docs-post.css';
 
 @plugin '@tailwindcss/typography';
 

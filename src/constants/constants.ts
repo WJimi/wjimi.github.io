@@ -5,6 +5,10 @@ export const LIGHT_MODE = "light",
 	SYSTEM_MODE = "system";
 export const DEFAULT_THEME: typeof LIGHT_MODE = LIGHT_MODE; // 仅作为向后兼容的默认值，实际使用 siteConfig.themeColor.defaultMode
 
+// Hue value used as an option code for the neutral gray + blue reference palette.
+export const NEUTRAL_BLUE_PRESET_HUE = 361;
+export const NEUTRAL_BLUE_PALETTE = "neutral-blue";
+
 // Wallpaper modes
 export const WALLPAPER_BANNER = "banner",
 	WALLPAPER_FULLSCREEN = "fullscreen",

@@ -24,6 +24,8 @@ import {
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_EXTEND,
 	BANNER_HEIGHT_HOME,
+	NEUTRAL_BLUE_PALETTE,
+	NEUTRAL_BLUE_PRESET_HUE,
 	PAGE_WIDTH,
 } from "@/constants/constants";
 import { defaultFavicons } from "@/constants/icon";
@@ -63,6 +65,7 @@ const isHomePageCheck = isHomePage(Astro.url.pathname);
 // defines global css variables
 // why doing this in Layout instead of GlobalStyles: https://github.com/withastro/astro/issues/6728#issuecomment-1502203757
 const configHue = siteConfig.themeColor.hue;
+const isNeutralBluePalette = configHue === NEUTRAL_BLUE_PRESET_HUE;
 
 // 获取导航栏透明模式配置
 const navbarTransparentMode =
@@ -112,7 +115,7 @@ const siteLang = lang.replace("_", "-");
 ---
 
 <!doctype html>
-<html lang={siteLang} class="bg-(--page-bg) text-[14px] md:text-[16px]" data-wallpaper-mode={backgroundWallpaper.mode} data-has-wallpaper={hasWallpaper ? "" : undefined} data-tag-style={siteConfig.tagStyle ?? "rectangle"} data-category-style={siteConfig.categoryStyle ?? "rectangle"}>
+<html lang={siteLang} class="bg-(--page-bg) text-[14px] md:text-[16px]" data-palette={isNeutralBluePalette ? NEUTRAL_BLUE_PALETTE : "hue"} data-wallpaper-mode={backgroundWallpaper.mode} data-has-wallpaper={hasWallpaper ? "" : undefined} data-tag-style={siteConfig.tagStyle ?? "rectangle"} data-category-style={siteConfig.categoryStyle ?? "rectangle"}>
   <head>
     <meta charset="UTF-8" />
     <style is:inline>
@@ -267,6 +270,7 @@ const siteLang = lang.replace("_", "-");
         BANNER_HEIGHT_EXTEND,
         PAGE_WIDTH,
         configHue,
+        neutralBlueHue: NEUTRAL_BLUE_PRESET_HUE,
         defaultMode: siteConfig.themeColor.defaultMode ?? "light",
         defaultWallpaperMode: backgroundWallpaper.mode,
         isWallpaperSwitchable:
@@ -317,8 +321,11 @@ const siteLang = lang.replace("_", "-");
       );
 
       // Load the hue from local storage
-      const hue = localStorage.getItem("hue") || configHue;
+      const storedHue = localStorage.getItem("hue");
+      const hue = storedHue ?? String(configHue);
       document.documentElement.style.setProperty("--hue", hue);
+      document.documentElement.dataset.palette =
+        hue === String(neutralBlueHue) ? "neutral-blue" : "hue";
 
       // 设置卡片透明度（全屏透明模式下使用），优先使用用户自定义值
       const storedCardOpacity = localStorage.getItem("overlayCardOpacity");
@@ -634,6 +641,7 @@ const siteLang = lang.replace("_", "-");
 
     <!-- Tab 代码块交互 -->
     <CodeGroupManager />
+
   </body>
 </html>
 
@@ -1000,6 +1008,16 @@ function disableAnimation() {
       if (!isSamePage) {
         // 添加页面切换保护，防止导航栏闪烁
         document.documentElement.classList.add("is-page-transitioning");
+      }
+      // 只在涉及文章详情页的跳转中使用更柔和的过场
+      if (
+        !isSamePage &&
+        (targetPathname.includes("/posts/") ||
+          window.location.pathname.includes("/posts/"))
+      ) {
+        document.documentElement.classList.add("article-view-transition");
+      } else if (!isSamePage) {
+        document.documentElement.classList.remove("article-view-transition");
       }
 
       const navbar = document.getElementById("navbar-wrapper");
@@ -1383,6 +1401,7 @@ function disableAnimation() {
       }, 300);
     });
     window.swup.hooks.on("visit:end", (_visit: { to: { url: string } }) => {
+      document.documentElement.classList.remove("article-view-transition");
       // Finish progress bar
       const progressBar = document.getElementById("progress-bar");
       if (progressBar) {

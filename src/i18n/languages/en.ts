@@ -99,6 +99,9 @@ export const en: Translation = {
 	[Key.noData]: "No data yet",
 
 	[Key.themeColor]: "Theme Color",
+	[Key.neutralBluePalette]: "Neutral Blue",
+	[Key.sameCategoryPosts]: "Same category",
+	[Key.sameTagPosts]: "Same tags",
 
 	[Key.lightMode]: "Light",
 	[Key.darkMode]: "Dark",
