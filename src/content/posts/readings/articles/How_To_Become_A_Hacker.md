@@ -1,5 +1,5 @@
 ---
-title: 《How To Become A Hacker》
+title: How To Become A Hacker
 updated: 2026-10-13
 published: 2026-09-26
 description: ESR 那篇讲的是软件黑客、开源建造者
